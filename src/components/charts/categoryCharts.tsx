@@ -6,11 +6,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Line,
   LineChart,
-  Pie,
-  PieChart,
   XAxis,
   YAxis,
 } from "recharts";
@@ -173,12 +170,14 @@ const CategoryBarChart = ({
  * @param props.index - The data key used for the x axis.
  * @param props.categories - The data keys to draw as lines.
  * @param props.colors - The colours for the categories.
+ * @param props.emphasize - A category to draw thicker, e.g. a total.
  */
 const CategoryLineChart = ({
   data,
   index,
   categories,
   colors,
+  emphasize,
   valueFormatter = defaultValueFormatter,
   yAxisWidth = 56,
   showLegend = true,
@@ -188,6 +187,7 @@ const CategoryLineChart = ({
   index: string;
   categories: string[];
   colors: string[];
+  emphasize?: string;
   valueFormatter?: ValueFormatter;
   yAxisWidth?: number;
   showLegend?: boolean;
@@ -232,7 +232,8 @@ const CategoryLineChart = ({
             type="linear"
             dataKey={category}
             stroke={chartConfig[category].color}
-            strokeWidth={2}
+            strokeWidth={category === emphasize ? 3 : 1.5}
+            connectNulls
             // Show dots when there is a single point, which has no line
             dot={data.length === 1}
           />
@@ -243,92 +244,29 @@ const CategoryLineChart = ({
 };
 
 /**
- * Pie chart with one slice per data entry and a legend below.
- *
- * @param props.data - The chart data, one entry per slice.
- * @param props.index - The data key used for the slice names.
- * @param props.category - The data key used for the slice values.
- * @param props.colors - The colours for the slices.
- */
-const CategoryPieChart = ({
-  data,
-  index,
-  category,
-  colors,
-  valueFormatter = defaultValueFormatter,
-  className,
-}: {
-  data: object[];
-  index: string;
-  category: string;
-  colors: string[];
-  valueFormatter?: ValueFormatter;
-  className?: string;
-}): ReactNode => {
-  if (data.length === 0) return <EmptyChart className={className} />;
-
-  const names = data.map((entry) =>
-    String((entry as Record<string, unknown>)[index]),
-  );
-  const chartConfig = buildChartConfig(names, colors);
-
-  return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <ChartContainer config={chartConfig} className="aspect-square h-48">
-        <PieChart>
-          <ChartTooltip
-            content={
-              <ChartTooltipContent
-                hideLabel
-                nameKey={index}
-                formatter={(value) => valueFormatter(Number(value))}
-              />
-            }
-          />
-          <Pie
-            data={data}
-            dataKey={category}
-            nameKey={index}
-            strokeWidth={2}
-            stroke="hsl(var(--background))"
-          >
-            {names.map((name) => (
-              <Cell key={name} fill={chartConfig[name].color} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ChartContainer>
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
-        {names.map((name) => (
-          <div key={name} className="flex items-center gap-1.5">
-            <div
-              className="h-2 w-2 shrink-0 rounded-[2px]"
-              style={{ backgroundColor: chartConfig[name].color }}
-            />
-            {name}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-/**
- * Horizontal list of labelled bars, sorted by value and sized relative to
- * the largest value.
+ * Horizontal list of labelled bars, sized relative to the largest value.
+ * Negative values (e.g. solar power credits) get no bar.
  *
  * @param props.data - The entries to show, each with a name, value and optional colour.
+ * @param props.sorted - Whether to sort by value, largest first. Pass false
+ *   to keep the given order.
  */
 const BarList = ({
   data,
   valueFormatter = defaultValueFormatter,
+  sorted = true,
   className,
 }: {
-  data: { name: string; value: number; color?: string }[];
+  data: { key?: string; name: string; value: number; color?: string }[];
   valueFormatter?: ValueFormatter;
+  sorted?: boolean;
   className?: string;
 }): ReactNode => {
-  const sortedData = [...data].sort((a, b) => b.value - a.value);
+  if (data.length === 0) return <EmptyChart className={className} />;
+
+  const sortedData = sorted
+    ? [...data].sort((a, b) => b.value - a.value)
+    : data;
   const maxValue = Math.max(...sortedData.map((entry) => entry.value), 0);
 
   return (
@@ -341,7 +279,7 @@ const BarList = ({
 
         return (
           <div
-            key={entry.name}
+            key={entry.key ?? entry.name}
             className="flex items-center justify-between gap-6 text-sm"
           >
             <div className="relative flex h-8 flex-1 items-center">
@@ -364,4 +302,4 @@ const BarList = ({
   );
 };
 
-export { BarList, CategoryBarChart, CategoryLineChart, CategoryPieChart };
+export { BarList, CategoryBarChart, CategoryLineChart };

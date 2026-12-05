@@ -1,6 +1,7 @@
 import { Heading, Text } from "@radix-ui/themes";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode } from "react";
+import { NegativeValuesHint } from "@/components/dashboard/negativeValuesHint";
 import {
   Accordion,
   AccordionContent,
@@ -11,152 +12,124 @@ import {
   carbonUnitWeight,
   countriesMapping,
 } from "@/lib/constants/common-constants";
+import { categories } from "@/lib/constants/consumption-constants";
 import { getMetaDataSummary } from "@/lib/transformData";
 import { MetaData } from "@/models/dashboard-data";
 
 /**
- * Renders an auto-generated report based on the provided metaData.
+ * A written report on the selected countries, in one collapsed section.
+ * With a custom selection of several countries, each country also gets its
+ * own paragraph.
  *
- * @param {Object} props - The props object.
- * @param {MetaData | undefined} props.metaData - The metaData object containing the data for the report.
- * @return {ReactNode} - The rendered report component.
+ * @param props.metaData - The selected countries.
+ * @param props.isAllCountries - Whether all countries are selected.
  */
-
 const AutoReport = ({
   metaData,
+  isAllCountries,
 }: {
-  metaData: MetaData | undefined;
+  metaData: MetaData;
+  isAllCountries: boolean;
 }): ReactNode => {
   const t = useTranslations();
   const format = useFormatter();
 
-  if (!metaData) {
-    return <Text>No Data</Text>;
-  }
+  const countryName = (countryID: string, special = false): string => {
+    const country = countriesMapping.find((e) => e.ID === countryID);
+    const key = special ? country?.nameSpecial : country?.name;
+    return key ? t(key) : countryID;
+  };
 
-  metaData?.sort((a, b) => {
-    const aCountry =
-      countriesMapping.find((e) => e.ID === a.countryID)?.name || a.countryID;
-    const bCountry =
-      countriesMapping.find((e) => e.ID === b.countryID)?.name || b.countryID;
+  const sortedCountryIDs = metaData
+    .map((country) => country.countryID)
+    .sort((a, b) => countryName(a).localeCompare(countryName(b)));
 
-    return aCountry.localeCompare(bCountry);
-  });
+  const joinCountries = (countryIDs: string[]): string => {
+    const names = countryIDs.map((id) => countryName(id, true));
+    if (names.length <= 1) return names[0] ?? "";
+    const last = names.pop();
+    return `${names.join(", ")} ${t("common.and")} ${last}`;
+  };
 
-  const report = (countries: string[]) => {
-    const filteredMetaData = metaData.filter((country) =>
-      countries.includes(country.countryID),
+  const report = (countryIDs: string[], countriesText: string) => {
+    const data = getMetaDataSummary(
+      metaData.filter((country) => countryIDs.includes(country.countryID)),
     );
-
-    const reportData = getMetaDataSummary(filteredMetaData);
-
-    if (!reportData) {
-      return <Text>{t("error.noData")}</Text>;
-    }
-
-    const concatenatedCountries = (countries: string[]): string => {
-      countries = countries.map(
-        (countryID) =>
-          t(
-            countriesMapping.find((country) => country.ID === countryID)
-              ?.nameSpecial ?? "",
-          ) || countryID,
-      );
-
-      if (countries.length === 0) return "";
-      if (countries.length === 1) return countries[0];
-
-      const lastCountry = countries.pop();
-
-      return countries.join(", ") + " " + t("common.and") + " " + lastCountry;
-    };
+    const unit = carbonUnitWeight();
+    const n = (value: number) => format.number(Math.round(value));
 
     return (
-      <Text className="text-md mb-4">
+      <Text as="p" className="text-md">
         {t("dashboard.autoReport.reportSnippets.accountsCreated", {
-          countries: concatenatedCountries(countries),
-          userCount: format.number(reportData.userCount),
+          countries: countriesText,
+          userCount: n(data.userCount),
         })}{" "}
         {t("dashboard.autoReport.reportSnippets.genderDistribution", {
-          femaleCount: format.number(reportData.genders.female),
-          maleCount: format.number(reportData.genders.male),
-          nonBinaryCount: format.number(reportData.genders.nonBinary),
-          otherCount: format.number(reportData.genders.other),
+          femaleCount: n(data.genders.female),
+          maleCount: n(data.genders.male),
+          nonBinaryCount: n(data.genders.nonBinary),
+          otherCount: n(data.genders.other),
         })}{" "}
         {t("dashboard.autoReport.reportSnippets.totalConsumptions", {
-          totalConsumptions: format.number(reportData.consumptions.total.count),
+          totalConsumptions: n(data.consumptions.total.count),
         })}{" "}
         {t("dashboard.autoReport.reportSnippets.consumptionBreakdown", {
-          transportationCount: format.number(
-            reportData.consumptions.transportation.count,
-          ),
-          electricityCount: format.number(
-            reportData.consumptions.electricity.count,
-          ),
-          heatingCount: format.number(reportData.consumptions.heating.count),
+          transportationCount: n(data.consumptions.transportation.count),
+          electricityCount: n(data.consumptions.electricity.count),
+          heatingCount: n(data.consumptions.heating.count),
         })}{" "}
         {t("dashboard.autoReport.reportSnippets.totalEmissions", {
-          totalEmissions: format.number(
-            reportData.consumptions.total.carbonEmissions,
-          ),
-          unit: carbonUnitWeight(),
-          totalEnergy: format.number(
-            reportData.consumptions.total.energyExpended,
-          ),
+          totalEmissions: n(data.consumptions.total.carbonEmissions),
+          unit,
+          totalEnergy: n(data.consumptions.total.energyExpended),
         })}{" "}
         {t("dashboard.autoReport.reportSnippets.emissionsByCategory", {
-          transportationEmissions: format.number(
-            reportData.consumptions.transportation.carbonEmissions,
+          transportationEmissions: n(
+            data.consumptions.transportation.carbonEmissions,
           ),
-
-          transportationEnergy: format.number(
-            reportData.consumptions.transportation.energyExpended,
+          transportationEnergy: n(
+            data.consumptions.transportation.energyExpended,
           ),
-
-          electricityEmissions: format.number(
-            reportData.consumptions.electricity.carbonEmissions,
+          electricityEmissions: n(
+            data.consumptions.electricity.carbonEmissions,
           ),
-
-          electricityEnergy: format.number(
-            reportData.consumptions.electricity.energyExpended,
-          ),
-
-          heatingEmissions: format.number(
-            reportData.consumptions.heating.carbonEmissions,
-          ),
-
-          heatingEnergy: format.number(
-            reportData.consumptions.heating.energyExpended,
-          ),
-
-          unit: carbonUnitWeight(),
+          electricityEnergy: n(data.consumptions.electricity.energyExpended),
+          heatingEmissions: n(data.consumptions.heating.carbonEmissions),
+          heatingEnergy: n(data.consumptions.heating.energyExpended),
+          unit,
         })}
       </Text>
     );
   };
 
-  const selectedCountryIds = metaData.map((country) => country.countryID);
+  const showPerCountry = !isAllCountries && sortedCountryIDs.length > 1;
 
   return (
-    <>
-      <Heading>{t("dashboard.autoReport.title")}</Heading>
-      {report(selectedCountryIds)}
-
-      {selectedCountryIds.length > 1 && (
-        <Accordion type="multiple">
-          {selectedCountryIds.map((countryID) => (
-            <AccordionItem key={countryID} value={countryID}>
-              <AccordionTrigger>
-                {t(
-                  countriesMapping.find((e) => e.ID === countryID)?.name ?? "",
-                )}
-              </AccordionTrigger>
-              <AccordionContent>{report([countryID])}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      )}
-    </>
+    <Accordion type="single" collapsible>
+      <AccordionItem value="report" className="border-b-0">
+        <AccordionTrigger className="py-0 text-left hover:no-underline">
+          <Heading as="h2">{t("dashboard.autoReport.title")}</Heading>
+        </AccordionTrigger>
+        <AccordionContent className="mx-auto flex max-w-3xl flex-col gap-4 pt-6">
+          {report(
+            sortedCountryIDs,
+            isAllCountries
+              ? t("dashboard.autoReport.allCountries")
+              : joinCountries(sortedCountryIDs),
+          )}
+          {showPerCountry &&
+            sortedCountryIDs.map((countryID) => (
+              <section key={countryID} className="flex flex-col gap-1">
+                <Heading as="h3" size="3">
+                  {countryName(countryID)}
+                </Heading>
+                {report([countryID], countryName(countryID, true))}
+              </section>
+            ))}
+          <NegativeValuesHint categories={categories} />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 };
 

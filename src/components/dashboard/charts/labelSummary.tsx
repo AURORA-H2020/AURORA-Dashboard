@@ -2,11 +2,12 @@
 
 import { Flex, Heading } from "@radix-ui/themes";
 import { Info } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
 import { LabelInfoModal } from "@/components/app/common/modals/labelInfoModal";
-import { PlaceholderCard } from "@/components/app/common/placeholderCard";
 import { CategoryBarChart } from "@/components/charts/categoryCharts";
+import { CalculationModeSelect } from "@/components/dashboard/calculationModeSelect";
+import { EnergyModeTabs } from "@/components/dashboard/energyModeTabs";
+import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -15,10 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { countriesMapping } from "@/lib/constants/common-constants";
 import { labelMappings } from "@/lib/constants/consumption-constants";
-import { annualLabelData } from "@/lib/transformData";
+import { sortRowsByValue } from "@/lib/countryRows";
+import { getLabelCounts } from "@/lib/transformData";
 import {
   getYearsInSummary,
   valueFormatterAbsolute,
@@ -26,128 +26,80 @@ import {
 } from "@/lib/utilities";
 import {
   CalculationMode,
+  CountryRow,
   EnergyMode,
-  LabelEntries,
 } from "@/models/dashboard-data";
 import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
 import { GlobalSummary } from "@/models/firestore/global-summary/global-summary";
 
-interface LabelChartData extends LabelEntries {
-  country: string;
-  key: string;
-}
-
 /**
- * Renders a label summary with options to toggle absolute/percentage values and switch between energy modes.
- *
- * @param {GlobalSummary | undefined} globalSummaryData - the global summary data
- * @param {ConsumptionCategory[]} categories - the consumption categories
- * @param {string} title - the title of the label summary
- * @param {string} description - the description of the label summary
- * @return {ReactNode} The rendered label summary component
+ * Energy labels per country for one year, as stacked bars. Countries are
+ * sorted by the number of labels; countries without labels are left out.
  */
 const LabelSummary = ({
   globalSummaryData,
+  rows,
   categories,
   title,
 }: {
-  globalSummaryData: GlobalSummary | undefined;
+  globalSummaryData: GlobalSummary;
+  rows: CountryRow[];
   categories: ConsumptionCategory[];
   title: string;
 }): ReactNode => {
-  const t = useTranslations();
+  const { rowLabel } = useCountryLabel();
 
-  const [transformedData, setTransformedData] = useState<
-    LabelChartData[] | undefined
-  >([]);
+  const years = getYearsInSummary(globalSummaryData);
+  const snapshotYear = new Date(globalSummaryData.date)
+    .getFullYear()
+    .toString();
 
-  const [calculationMode, setCalculationMode] = useState<string>("absolute");
-
-  const [selectedEnergyMode, setSelectedEnergyMode] =
-    useState<EnergyMode>("carbon");
-
+  const [calculationMode, setCalculationMode] =
+    useState<CalculationMode>("absolute");
+  const [energyMode, setEnergyMode] = useState<EnergyMode>("carbon");
   const [selectedYear, setSelectedYear] = useState<string>(
-    new Date().getFullYear().toString(),
+    years.includes(snapshotYear) ? snapshotYear : (years[0] ?? snapshotYear),
   );
 
-  /**
-   * Updates the selected energy mode.
-   *
-   * @param {string} selectedEnergyMode - the selected energy mode to be updated
-   * @return {void}
-   */
-  const handleEnergyModeChange = (selectedEnergyMode: string) => {
-    setSelectedEnergyMode(selectedEnergyMode as EnergyMode);
-  };
+  const data = useMemo(() => {
+    const rowData = rows.map((row) => {
+      const counts = getLabelCounts(
+        globalSummaryData,
+        row.countryIDs,
+        energyMode,
+        categories,
+        selectedYear,
+      );
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const values = Object.fromEntries(
+        Object.entries(counts).map(([label, count]) => [
+          label,
+          calculationMode === "absolute" ? count : count / total,
+        ]),
+      );
+      return {
+        ...values,
+        country: rowLabel(row),
+        isGroup: row.isGroup,
+        value: total,
+      };
+    });
 
-  useEffect(() => {
-    const updatedTemporalData = annualLabelData(
-      globalSummaryData,
-      selectedEnergyMode,
-      categories,
-      selectedYear,
-    );
-
-    const finalData: LabelChartData[] | undefined = updatedTemporalData?.map(
-      (data) => {
-        const categoryData = data.labels;
-        const total = Object.keys(categoryData).reduce(
-          (acc, key) => acc + categoryData[key],
-          0,
-        );
-
-        // Divide the values by total if useAbsoluteValues is false, otherwise use the value as is
-        const processedData = Object.keys(categoryData).reduce(
-          (acc, key) => {
-            acc[key] =
-              calculationMode === "absolute"
-                ? categoryData[key]
-                : categoryData[key] / total;
-            return acc;
-          },
-          {} as typeof categoryData,
-        );
-
-        const countryName =
-          countriesMapping.find((e) => e.ID === data.countryID)?.name ||
-          data.countryID;
-
-        return {
-          ...processedData,
-          country: t(countryName),
-          key: countryName,
-        };
-      },
-    );
-
-    finalData?.sort((a, b) => a.key.localeCompare(b.key));
-
-    setTransformedData(finalData);
+    return sortRowsByValue(rowData.filter((row) => row.value > 0));
   }, [
     globalSummaryData,
-    selectedEnergyMode,
+    rows,
+    energyMode,
     categories,
     selectedYear,
     calculationMode,
-    t,
+    rowLabel,
   ]);
-
-  if (!transformedData || transformedData?.length < 1)
-    return (
-      <PlaceholderCard>
-        <p>{t("error.noData")}</p>
-      </PlaceholderCard>
-    );
 
   return (
     <>
-      <Flex
-        direction={{ initial: "row" }}
-        className="gap-2 gap-x-4"
-        align="center"
-      >
-        <Heading>{title}</Heading>
-
+      <Flex className="gap-2 gap-x-4" align="center">
+        <Heading as="h2">{title}</Heading>
         <LabelInfoModal>
           <Button variant="ghost" size="icon">
             <Info />
@@ -155,66 +107,33 @@ const LabelSummary = ({
         </LabelInfoModal>
       </Flex>
 
-      <Flex
-        direction={{ initial: "column", sm: "row" }}
-        className="mt-6 gap-2 gap-x-4"
-      >
-        <Tabs value={selectedEnergyMode} onValueChange={handleEnergyModeChange}>
-          <div className="overflow-x-auto">
-            <TabsList className="w-full">
-              <TabsTrigger value="carbon" className="w-full">
-                {
-                  // t("common.co2emission")
-                  t.rich("common.co2emission", {
-                    sub: (chunks) => <sub className="mr-1">{chunks}</sub>,
-                  })
-                }
-              </TabsTrigger>
-              <TabsTrigger value="energy" className="w-full">
-                {t("common.energyUsage")}
-              </TabsTrigger>
-            </TabsList>
-          </div>
-        </Tabs>
-        <Flex direction={{ initial: "row" }} className="gap-2 gap-x-4">
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:gap-x-4">
+        <EnergyModeTabs value={energyMode} onChange={setEnergyMode} />
+        <div className="flex gap-2 sm:gap-x-4">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-half md:w-[180px]">
-              <SelectValue defaultValue={selectedYear} />
+            <SelectTrigger className="w-1/2 md:w-[180px]">
+              <SelectValue />
             </SelectTrigger>
-
             <SelectContent>
-              {getYearsInSummary(globalSummaryData).map((year) => (
+              {years.map((year) => (
                 <SelectItem key={year} value={year}>
                   {year}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <Select
+          <CalculationModeSelect
+            className="w-1/2 md:w-[180px]"
             value={calculationMode}
-            onValueChange={(value) =>
-              setCalculationMode(value as CalculationMode)
-            }
-          >
-            <SelectTrigger className="w-half md:w-[180px]">
-              <SelectValue placeholder={t("common.placeholder.selectValue")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="absolute">
-                {t("dashboard.filter.absolute")}
-              </SelectItem>
-              <SelectItem value="relative">
-                {t("dashboard.filter.relative")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </Flex>
-      </Flex>
+            onChange={setCalculationMode}
+          />
+        </div>
+      </div>
       <CategoryBarChart
         className="mt-4"
-        style={{ height: `${transformedData.length * 50 + 80}px` }}
-        yAxisWidth={110}
-        data={transformedData ?? []}
+        style={{ height: `${data.length * 40 + 80}px` }}
+        yAxisWidth={120}
+        data={data}
         index="country"
         categories={labelMappings.map((label) => label.label)}
         colors={labelMappings.map((label) => label.color)}

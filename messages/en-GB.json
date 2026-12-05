@@ -105,10 +105,13 @@
   "dashboard": {
     "filter": {
       "allCategories": "All categories",
-      "selectCountries": "Select countries",
       "invalidData": "No data matches the selected filters.",
       "absolute": "Absolute",
-      "relative": "Relative"
+      "relative": "Relative",
+      "allCountries": "All countries ({count})",
+      "countriesSelected": "{count, plural, one {# country} other {# countries}}",
+      "searchCountries": "Search countries",
+      "noCountryFound": "No matching country"
     },
     "card": {
       "userCount": "Total Number of App Users",
@@ -116,7 +119,10 @@
       "invalidDateRange": "Please select a valid date range"
     },
     "consumptionTimeline": {
-      "title": "Consumption Timeline: Average per User"
+      "title": "Consumption Timeline: Average per User",
+      "description": "Monthly average per user with consumptions recorded in that month.",
+      "totalOnly": "Total only",
+      "totalAndCountries": "{count, plural, one {Total and # country} other {Total and # countries}}"
     },
     "energylabels": {
       "title": "Energy Labels",
@@ -141,12 +147,14 @@
         "totalEmissions": "This amounts to a total of {totalEmissions}{unit} emissions or {totalEnergy} kWh of energy used.",
         "emissionsByCategory": "{transportationEmissions}{unit} are from transportation ({transportationEnergy} kWh), {electricityEmissions}{unit} from electricity ({electricityEnergy} kWh), and {heatingEmissions}{unit} from heating ({heatingEnergy} kWh)."
       },
-      "title": "Report"
+      "title": "Report",
+      "allCountries": "all countries"
     },
     "snapshots": {
-      "lastUpdated": "The data displayed was last updated on",
-      "selectSnapshot": "Select a different snapshot",
-      "downloadSnapshot": "Download this snapshot"
+      "downloadSnapshot": "Download this snapshot",
+      "dataAsOf": "Data as of {date}",
+      "nearestHint": "If there is no snapshot for the chosen day, the nearest one is shown.",
+      "showLatest": "Show latest snapshot"
     },
     "pv": {
       "howToInvest": "How to invest?",
@@ -161,6 +169,31 @@
       "unsupportedRegionMessage": "This feature is currently not supported in your region.",
       "solarPowerProduction": "Solar Power Production",
       "lifetimeProduction": "Lifetime Production"
+    },
+    "compare": {
+      "trigger": "Compared with {date}",
+      "triggerNone": "No comparison",
+      "daysEarlier": "{days} days earlier",
+      "projectEnd": "Project end ({date})",
+      "chooseDate": "Choose a date",
+      "nearestUsed": "There is no snapshot for the chosen day, so the nearest one ({date}) is used.",
+      "noEarlierSnapshot": "There is no earlier snapshot to compare with.",
+      "sameSnapshot": "The nearest snapshot to the chosen day is the one already shown. Choose another date to compare.",
+      "unavailable": "The snapshot to compare with could not be loaded."
+    },
+    "change": {
+      "since": "since {date}",
+      "comparedWithLater": "compared with the later snapshot of {date}"
+    },
+    "usersByCountry": {
+      "title": "App Users by Country"
+    },
+    "smallerCountries": {
+      "label": "Smaller countries",
+      "note": "“Smaller countries” combines the {count} countries with fewer than {threshold} app users each: {countries}. Pick a country in the country filter to see its own values. This is not the same as “Others in the EU”, which counts users who chose that option in the app."
+    },
+    "hints": {
+      "negativeValues": "Negative values are credits from solar power (own solar panels or a solar investment)."
     }
   },
   "error": {

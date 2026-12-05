@@ -3,7 +3,7 @@ import convert from "convert";
 import { useFormatter } from "next-intl";
 import { twMerge } from "tailwind-merge";
 import { z } from "zod";
-import { carbonUnit, countriesMapping } from "@/lib/constants/common-constants";
+import { carbonUnit } from "@/lib/constants/common-constants";
 import {
   consumptionMapping,
   consumptionSources,
@@ -157,35 +157,6 @@ export function getYearsInSummary(
 
   // Convert the Set to an Array to return the years
   return Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
-}
-
-/**
- * Function to get sorted country labels.
- *
- * @param {string[] | undefined} countryIds - The array of country IDs
- * @return {{ names: string[]; colors: string[]; }} An object with names and colors of the countries
- */
-export function getSortedCountryLabels(countryIds: string[] | undefined) {
-  if (!countryIds) {
-    return { names: [], colors: [] };
-  }
-
-  const countryLabels = countryIds.map((countryID) => ({
-    name:
-      countriesMapping.find((country) => country.ID === countryID)?.name ||
-      countryID,
-    id: countryID,
-    color:
-      countriesMapping.find((country) => country.ID === countryID)?.color ||
-      "#000000",
-  }));
-
-  countryLabels.sort((a, b) => a.name.localeCompare(b.name));
-
-  return {
-    names: countryLabels.map((country) => country.name),
-    colors: countryLabels.map((country) => country.color),
-  };
 }
 
 /**

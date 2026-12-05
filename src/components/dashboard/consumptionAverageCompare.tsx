@@ -1,128 +1,87 @@
 "use client";
 
-import { Flex, Heading } from "@radix-ui/themes";
+import { Heading } from "@radix-ui/themes";
 import { useTranslations } from "next-intl";
 import { ReactNode, useState } from "react";
 import { BarList } from "@/components/charts/categoryCharts";
-import { LoadingSpinner } from "@/components/ui/loading";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { countriesMapping } from "@/lib/constants/common-constants";
-import { getMetaDataSummary } from "@/lib/transformData";
+import { EnergyModeTabs } from "@/components/dashboard/energyModeTabs";
+import { NegativeValuesHint } from "@/components/dashboard/negativeValuesHint";
+import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
+import {
+  getCountryColor,
+  SMALLER_COUNTRIES_COLOR,
+  sortRowsByValue,
+} from "@/lib/countryRows";
+import { getAveragePerUser, getMetaDataSummary } from "@/lib/transformData";
 import { valueFormatterCarbon, valueFormatterEnergy } from "@/lib/utilities";
-import { EnergyMode, MetaData, MetaDataSummary } from "@/models/dashboard-data";
+import { CountryRow, EnergyMode, MetaData } from "@/models/dashboard-data";
 import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
 
+/**
+ * Average consumption per app user: one figure for the whole selection, then
+ * one bar per country, largest first. Countries with an average of exactly
+ * zero (no consumptions in the selected categories) are left out.
+ */
 const ConsumptionAverageCompare = ({
   metaData,
+  rows,
   categories,
-  countries,
   title,
 }: {
-  metaData: MetaData | undefined;
+  metaData: MetaData;
+  rows: CountryRow[];
   categories: ConsumptionCategory[];
-  countries: string[];
   title: string;
 }): ReactNode => {
   const t = useTranslations();
+  const { rowLabel } = useCountryLabel();
+  const [energyMode, setEnergyMode] = useState<EnergyMode>("carbon");
 
-  const [selectedEnergyMode, setSelectedEnergyMode] =
-    useState<EnergyMode>("carbon");
+  const valueFormatter =
+    energyMode === "carbon" ? valueFormatterCarbon : valueFormatterEnergy;
 
-  const handleEnergyModeChange = (selectedEnergyMode: string) => {
-    setSelectedEnergyMode(selectedEnergyMode as EnergyMode);
-  };
-
-  function getAverage(
-    consumptionCategories: ConsumptionCategory[],
-    metaDataSummary: MetaDataSummary | undefined,
-    energyMode: EnergyMode,
-  ) {
-    let mode = "carbonEmissions";
-    if (energyMode === "carbon") {
-      mode = "carbonEmissions";
-    } else mode = "energyExpended";
-
-    const consumptionValues = consumptionCategories.map(
-      (category) =>
-        metaDataSummary?.consumptions[category][mode] /
-        (metaDataSummary?.userCount || 1),
+  const average = (countryIDs: string[]) =>
+    getAveragePerUser(
+      getMetaDataSummary(
+        metaData.filter((country) => countryIDs.includes(country.countryID)),
+      ),
+      categories,
+      energyMode,
     );
 
-    const consumptionSum = consumptionValues.reduce((a, b) => a + b, 0);
+  const data = sortRowsByValue(
+    rows
+      .map((row) => ({
+        key: row.key,
+        isGroup: row.isGroup,
+        name: rowLabel(row),
+        value: average(row.countryIDs),
+        color: row.isGroup ? SMALLER_COUNTRIES_COLOR : getCountryColor(row.key),
+      }))
+      .filter((row) => row.value !== 0),
+  );
 
-    return consumptionSum;
-  }
-
-  const dataset = countries.map((country) => {
-    const metaDataSummary = getMetaDataSummary(
-      metaData?.filter((m) => m.countryID === country),
-    );
-
-    return {
-      name: t(countriesMapping.find((e) => e.ID === country)?.name ?? ""),
-      color: countriesMapping.find((e) => e.ID === country)?.color || "#94a3b8",
-      countryKey: countriesMapping.find((e) => e.ID === country)?.name || "",
-      value: getAverage(categories, metaDataSummary, selectedEnergyMode),
-    };
-  });
-
-  dataset.sort((a, b) => a.countryKey.localeCompare(b.countryKey));
-
-  const globalAverages = getMetaDataSummary(metaData);
-
-  if (globalAverages) {
-    dataset.push({
-      name: t("country.allSelectedCountries"),
-      countryKey: "global",
-      color: "#1e293b", // slate-800
-      value: getAverage(categories, globalAverages, selectedEnergyMode),
-    });
-  }
+  const overall = average(metaData.map((country) => country.countryID));
 
   return (
     <>
-      <Flex justify="between">
-        <Heading>{title}</Heading>
-      </Flex>
-      <Flex
-        direction={{ initial: "column", sm: "row" }}
-        className="mt-6 gap-2 gap-x-4"
-      >
-        <Tabs value={selectedEnergyMode} onValueChange={handleEnergyModeChange}>
-          <div className="overflow-x-auto">
-            <TabsList className="w-full">
-              <TabsTrigger value="carbon" className="w-full">
-                {
-                  // t("common.co2emission")
-                  t.rich("common.co2emission", {
-                    sub: (chunks) => (
-                      <>
-                        <sub className="mr-1">{chunks}</sub>
-                      </>
-                    ),
-                  })
-                }
-              </TabsTrigger>
-              <TabsTrigger value="energy" className="w-full">
-                {t("common.energyUsage")}
-              </TabsTrigger>
-            </TabsList>
-          </div>
-        </Tabs>
-      </Flex>
-      {metaData ? (
-        <BarList
-          className="mt-4"
-          data={dataset}
-          valueFormatter={
-            selectedEnergyMode == "carbon"
-              ? valueFormatterCarbon
-              : valueFormatterEnergy
-          }
-        />
-      ) : (
-        <LoadingSpinner />
-      )}
+      <Heading as="h2">{title}</Heading>
+      <div className="mt-6 flex">
+        <EnergyModeTabs value={energyMode} onChange={setEnergyMode} />
+      </div>
+      <p className="mt-6 text-sm text-muted-foreground">
+        {t("country.allSelectedCountries")}:{" "}
+        <span className="text-lg font-semibold tabular-nums text-foreground">
+          {valueFormatter(overall)}
+        </span>
+      </p>
+      <BarList
+        className="mt-4"
+        data={data}
+        sorted={false}
+        valueFormatter={valueFormatter}
+      />
+      <NegativeValuesHint className="mt-4" categories={categories} />
     </>
   );
 };
