@@ -6,18 +6,70 @@ import {
 import { snapshotDay } from "@/lib/snapshots";
 import { getMonthShortName } from "@/lib/utilities";
 import {
+  ActivityCounts,
   CategorySourceDetail,
+  ConsumptionOrigin,
   CountryTotals,
   EnergyMode,
   LabelEntries,
   MetaData,
   MetaDataCountry,
   MetaDataSummary,
+  OriginCounts,
   TimelineData,
   TimelineSeries,
 } from "@/models/dashboard-data";
 import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
+import { GlobalSummaryConsumptionsByOrigin } from "@/models/firestore/global-summary/city/category/global-summary-consumptions-by-origin";
+import { GlobalSummaryCity } from "@/models/firestore/global-summary/city/global-summary-city";
 import { GlobalSummary } from "@/models/firestore/global-summary/global-summary";
+
+const origins: ConsumptionOrigin[] = ["manual", "recurring", "pvInvestment"];
+
+const isCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+
+/** Reads a city's activity counts, or undefined if any is missing. */
+const readActivity = (
+  users: GlobalSummaryCity["users"] | undefined,
+): ActivityCounts | undefined => {
+  if (
+    !isCount(users?.activeUsersLast28Days) ||
+    !isCount(users.activeUsersPrevious28Days) ||
+    !isCount(users.usersWithActiveRecurringRule)
+  ) {
+    return undefined;
+  }
+  return {
+    activeLast28Days: users.activeUsersLast28Days,
+    activePrevious28Days: users.activeUsersPrevious28Days,
+    withActiveRecurringRule: users.usersWithActiveRecurringRule,
+  };
+};
+
+/** Reads a category's split by origin, or undefined if it is missing. */
+const readOrigin = (
+  byOrigin: GlobalSummaryConsumptionsByOrigin | undefined,
+): OriginCounts | undefined =>
+  byOrigin && origins.every((origin) => isCount(byOrigin[origin]))
+    ? {
+        manual: byOrigin.manual,
+        recurring: byOrigin.recurring,
+        pvInvestment: byOrigin.pvInvestment,
+      }
+    : undefined;
+
+const emptyOrigin = (): OriginCounts => ({
+  manual: 0,
+  recurring: 0,
+  pvInvestment: 0,
+});
+
+const emptyActivity = (): ActivityCounts => ({
+  activeLast28Days: 0,
+  activePrevious28Days: 0,
+  withActiveRecurringRule: 0,
+});
 
 const emptyCategoryDetail = (): CategorySourceDetail => ({
   count: 0,
@@ -29,11 +81,28 @@ const emptyCategoryDetail = (): CategorySourceDetail => ({
 /**
  * Sums the cities of each country in a snapshot into one entry per country.
  * Tolerates missing arrays, which older snapshots may lack.
+ *
+ * Activity counts and the split by origin only exist in snapshots from
+ * 7 December 2026. They are set when the snapshot has them, and left out for
+ * a country if any of its cities (or category entries) lacks them, so a
+ * partial sum is never shown as a total.
  */
 export function getMetaData(
   globalSummaryData: GlobalSummary | undefined,
 ): MetaData {
   if (!globalSummaryData) return [];
+
+  const cities = (globalSummaryData.countries ?? []).flatMap(
+    (country) => country.cities ?? [],
+  );
+  const snapshotHasActivity = cities.some(
+    (city) => readActivity(city.users) !== undefined,
+  );
+  const snapshotHasOrigin = cities.some((city) =>
+    (city.categories ?? []).some(
+      (category) => readOrigin(category.consumptionsByOrigin) !== undefined,
+    ),
+  );
 
   return (globalSummaryData.countries ?? []).map((country) => {
     const entry: MetaDataCountry = {
@@ -46,9 +115,30 @@ export function getMetaData(
       },
       genders: { male: 0, female: 0, nonBinary: 0, other: 0 },
     };
+    let activity = snapshotHasActivity ? emptyActivity() : undefined;
+    let origin: Record<ConsumptionCategory, OriginCounts> | undefined =
+      snapshotHasOrigin
+        ? {
+            electricity: emptyOrigin(),
+            heating: emptyOrigin(),
+            transportation: emptyOrigin(),
+          }
+        : undefined;
 
     for (const city of country.cities ?? []) {
       entry.userCount += city.users?.userCount ?? 0;
+
+      if (activity) {
+        const cityActivity = readActivity(city.users);
+        if (cityActivity) {
+          activity.activeLast28Days += cityActivity.activeLast28Days;
+          activity.activePrevious28Days += cityActivity.activePrevious28Days;
+          activity.withActiveRecurringRule +=
+            cityActivity.withActiveRecurringRule;
+        } else {
+          activity = undefined;
+        }
+      }
 
       for (const category of city.categories ?? []) {
         const detail = entry.consumptions[category.category];
@@ -57,6 +147,17 @@ export function getMetaData(
         detail.count += category.consumptionsCount ?? 0;
         detail.carbonEmissions += category.carbonEmissions ?? 0;
         detail.energyExpended += category.energyExpended ?? 0;
+
+        if (origin) {
+          const categoryOrigin = readOrigin(category.consumptionsByOrigin);
+          if (categoryOrigin) {
+            for (const key of origins) {
+              origin[category.category][key] += categoryOrigin[key];
+            }
+          } else {
+            origin = undefined;
+          }
+        }
 
         for (const source of category.categorySource ?? []) {
           let current = detail.sources.find((e) => e.source === source.source);
@@ -76,6 +177,13 @@ export function getMetaData(
       }
     }
 
+    if (activity) entry.activity = activity;
+    if (origin) {
+      for (const category of allCategories) {
+        entry.consumptions[category].byOrigin = origin[category];
+      }
+    }
+
     return entry;
   });
 }
@@ -90,6 +198,7 @@ export function getCountryTotals(metaData: MetaData): CountryTotals[] {
       heating: country.consumptions.heating.count,
       transportation: country.consumptions.transportation.count,
     },
+    ...(country.activity && { activity: country.activity }),
   }));
 }
 
@@ -108,6 +217,48 @@ export function sumCountryTotals(
   return totals
     .filter((country) => !countryIDs || countryIDs.includes(country.countryID))
     .reduce((sum, country) => sum + pick(country), 0);
+}
+
+/**
+ * Sums the activity counts over the countries of one snapshot, like
+ * {@link sumCountryTotals}. Returns undefined if any included country lacks
+ * them (snapshots before 7 December 2026). Countries missing from the
+ * snapshot count as 0.
+ */
+export function sumActivity(
+  totals: CountryTotals[],
+  countryIDs: string[] | undefined,
+): ActivityCounts | undefined {
+  if (!totals.some((country) => country.activity)) return undefined;
+  const sum = emptyActivity();
+  for (const country of totals) {
+    if (countryIDs && !countryIDs.includes(country.countryID)) continue;
+    if (!country.activity) return undefined;
+    sum.activeLast28Days += country.activity.activeLast28Days;
+    sum.activePrevious28Days += country.activity.activePrevious28Days;
+    sum.withActiveRecurringRule += country.activity.withActiveRecurringRule;
+  }
+  return sum;
+}
+
+/**
+ * Sums the split by origin of the given categories over the given countries,
+ * or returns undefined if any of them lacks the split (snapshots before
+ * 7 December 2026).
+ */
+export function sumConsumptionsByOrigin(
+  metaData: MetaData,
+  categories: ConsumptionCategory[],
+): OriginCounts | undefined {
+  const sum = emptyOrigin();
+  for (const country of metaData) {
+    for (const category of categories) {
+      const byOrigin = country.consumptions[category].byOrigin;
+      if (!byOrigin) return undefined;
+      for (const key of origins) sum[key] += byOrigin[key];
+    }
+  }
+  return sum;
 }
 
 /** Sums the given categories' consumption counts of one country. */
@@ -140,8 +291,18 @@ export function getMetaDataSummary(metaData: MetaData): MetaDataSummary {
     genders: { male: 0, female: 0, nonBinary: 0, other: 0 },
   };
 
+  let activity: ActivityCounts | undefined = emptyActivity();
   for (const country of metaData) {
     summary.userCount += country.userCount;
+
+    if (activity && country.activity) {
+      activity.activeLast28Days += country.activity.activeLast28Days;
+      activity.activePrevious28Days += country.activity.activePrevious28Days;
+      activity.withActiveRecurringRule +=
+        country.activity.withActiveRecurringRule;
+    } else {
+      activity = undefined;
+    }
 
     for (const gender of Object.keys(summary.genders)) {
       summary.genders[gender] += country.genders[gender];
@@ -166,6 +327,10 @@ export function getMetaDataSummary(metaData: MetaData): MetaDataSummary {
       countryTotal.energyExpended,
     );
   }
+
+  if (metaData.length > 0 && activity) summary.activity = activity;
+  const byOrigin = sumConsumptionsByOrigin(metaData, allCategories);
+  if (metaData.length > 0 && byOrigin) summary.byOrigin = byOrigin;
 
   return summary;
 }

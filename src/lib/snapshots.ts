@@ -25,6 +25,12 @@ export const PROJECT_END_FILE = "summarised-export-1764459156892.json";
 export const PROJECT_END_DATE = 1764459156892;
 
 /**
+ * First export with activity counts and the split by origin (Monday
+ * 7 December 2026, 00:30 Europe/Berlin). Older snapshots lack them.
+ */
+export const ACTIVITY_DATA_SINCE = Date.UTC(2026, 11, 6, 23, 30);
+
+/**
  * How the comparison snapshot is chosen, as stored in `?compare=`:
  * - "28d" (default, also when the parameter is missing or invalid)
  * - "project-end"
