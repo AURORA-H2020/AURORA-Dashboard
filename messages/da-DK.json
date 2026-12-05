@@ -552,7 +552,18 @@
     "energy": "Energi",
     "sinceStart": "Siden starten",
     "power": "Strøm",
-    "view": "Vis"
+    "view": "Vis",
+    "validation": {
+      "required": "Påkrævet",
+      "invalid": "Indtast venligst en gyldig værdi",
+      "number": "Indtast venligst et tal",
+      "option": "Vælg venligst en mulighed",
+      "email": "Indtast venligst en gyldig e-mail adresse",
+      "tooSmallNumber": "Skal være mindst {minimum}",
+      "tooBigNumber": "Må højst være {maximum}",
+      "tooSmallString": "Skal være mindst {minimum} tegn",
+      "tooBigString": "Må højst være {maximum} tegn"
+    }
   },
   "country": {
     "allSelectedCountries": "Alle valgte lande",

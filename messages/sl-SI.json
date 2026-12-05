@@ -552,7 +552,18 @@
     "energy": "Energija",
     "sinceStart": "Od začetka",
     "power": "Moč",
-    "view": "pogled"
+    "view": "pogled",
+    "validation": {
+      "required": "Obvezno",
+      "invalid": "Vnesi veljavno vrednost",
+      "number": "Vnesi številko",
+      "option": "Izberi možnost",
+      "email": "Vnesi veljaven e-poštni naslov",
+      "tooSmallNumber": "Mora biti vsaj {minimum}",
+      "tooBigNumber": "Ne sme biti več kot {maximum}",
+      "tooSmallString": "Mora imeti vsaj {minimum} znakov",
+      "tooBigString": "Ne sme imeti več kot {maximum} znakov"
+    }
   },
   "country": {
     "allSelectedCountries": "Vse izbrane države",

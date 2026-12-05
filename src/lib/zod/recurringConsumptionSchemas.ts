@@ -18,7 +18,7 @@ const transportationPublicVehicleOccupancies: ConsumptionTransportationPublicVeh
 
 export const recurringTransportationFormSchema = (
   t: (_arg: string) => string,
-): z.ZodType<RecurringConsumption> =>
+) =>
   z.object({
     createdAt: TimestampSchema,
     isEnabled: z.boolean(),
@@ -96,4 +96,4 @@ export const recurringTransportationFormSchema = (
         },
       ),
     description: z.string().max(1000).optional(),
-  });
+  }) satisfies z.ZodType<RecurringConsumption, unknown>;

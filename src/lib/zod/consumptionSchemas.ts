@@ -30,9 +30,7 @@ const transportationTypes: ConsumptionTransportationType[] =
 const transportationPublicVehicleOccupancies: ConsumptionTransportationPublicVehicleOccupancy[] =
   publicVehicleOccupancies.map((occupancy) => occupancy.key);
 
-export const electricityFormSchema = (
-  t: (_arg: string) => string,
-): z.ZodType<Consumption> =>
+export const electricityFormSchema = (t: (_arg: string) => string) =>
   z
     .object({
       value: z.coerce.number().max(100000, {
@@ -87,11 +85,9 @@ export const electricityFormSchema = (
         ),
         path: ["electricity", "electricityExported"],
       },
-    );
+    ) satisfies z.ZodType<Consumption, unknown>;
 
-export const heatingFormSchema = (
-  t: (_arg: string) => string,
-): z.ZodType<Consumption> =>
+export const heatingFormSchema = (t: (_arg: string) => string) =>
   z.object({
     value: z.coerce.number().max(100000, {
       message: t("app.validation.error.validValue"),
@@ -136,11 +132,9 @@ export const heatingFormSchema = (
       ),
     description: z.string().max(1000).optional(),
     createdAt: TimestampSchema,
-  });
+  }) satisfies z.ZodType<Consumption, unknown>;
 
-export const transportationFormSchema = (
-  t: (_arg: string) => string,
-): z.ZodType<Consumption> =>
+export const transportationFormSchema = (t: (_arg: string) => string) =>
   z.object({
     value: z.coerce.number().max(100000, {
       message: t("app.validation.error.validValue"),
@@ -164,7 +158,7 @@ export const transportationFormSchema = (
         dateOfTravelEnd: z.preprocess(
           (date: any) => (date === null ? undefined : date),
           TimestampSchema.optional(),
-        ) as z.ZodType<Timestamp | undefined>,
+        ) as z.ZodType<Timestamp | undefined, Timestamp | null | undefined>,
       })
       .refine(
         (data) => {
@@ -207,4 +201,4 @@ export const transportationFormSchema = (
       ),
     description: z.string().max(1000).optional(),
     createdAt: TimestampSchema,
-  });
+  }) satisfies z.ZodType<Consumption, unknown>;
