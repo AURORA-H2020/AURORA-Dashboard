@@ -7,6 +7,7 @@ import { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthContextProvider } from "@/providers/context/authContext";
+import { ZodDefaultMessages } from "@/lib/zod/defaultMessages";
 import { FirebaseDataProvider } from "@/providers/context/firebaseContext";
 
 /**
@@ -29,6 +30,7 @@ const Providers = ({
       messages={messages}
       timeZone="Europe/Berlin"
     >
+      <ZodDefaultMessages />
       <AuthContextProvider>
         <FirebaseDataProvider>
           <Theme>

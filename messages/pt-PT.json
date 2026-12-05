@@ -552,7 +552,18 @@
     "energy": "Energia",
     "sinceStart": "Desde o início",
     "power": "Potência",
-    "view": "Ver"
+    "view": "Ver",
+    "validation": {
+      "required": "Obrigatório",
+      "invalid": "Introduza um valor válido",
+      "number": "Introduza um número",
+      "option": "Selecione uma opção",
+      "email": "Introduza um endereço de e-mail válido",
+      "tooSmallNumber": "Deve ser no mínimo {minimum}",
+      "tooBigNumber": "Deve ser no máximo {maximum}",
+      "tooSmallString": "Deve ter pelo menos {minimum} caracteres",
+      "tooBigString": "Deve ter no máximo {maximum} caracteres"
+    }
   },
   "country": {
     "allSelectedCountries": "Todos os países selecionados",
