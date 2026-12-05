@@ -42,7 +42,11 @@ import {
   parseCountriesParam,
   setCountriesParam,
 } from "@/lib/countryRows";
-import { CompareSelection, SnapshotFile } from "@/lib/snapshots";
+import {
+  ACTIVITY_DATA_SINCE,
+  CompareSelection,
+  SnapshotFile,
+} from "@/lib/snapshots";
 import {
   getCountryTotals,
   getMetaData,
@@ -153,8 +157,10 @@ const Dashboard = ({
         ) as Record<ConsumptionCategory, number>)
       : undefined;
 
-  // Activity counts and the split by origin are missing in snapshots before
-  // 7 December 2026 (undefined); the cards then leave them out
+  // Activity counts and the split by origin are missing (undefined) in
+  // snapshots before 7 December 2026, and where newer snapshots have invalid
+  // or incomplete data; the cards then show a note instead
+  const isBeforeDataSince = globalSummaryData.date < ACTIVITY_DATA_SINCE;
   const activityOf = (totals: CountryTotals[] | undefined) =>
     totals
       ? sumActivity(totals, isAllCountries ? undefined : pickedIDs)
@@ -255,6 +261,7 @@ const Dashboard = ({
                 current={activityOf(currentTotals)}
                 previous={activityOf(previousTotals)}
                 reference={reference}
+                isBeforeDataSince={isBeforeDataSince}
               />
             </div>
             <KpiCard
@@ -282,12 +289,11 @@ const Dashboard = ({
                   category={selectedCategories[0]}
                 />
               )}
-              {byOrigin && (
-                <ConsumptionOriginSplit
-                  byOrigin={byOrigin}
-                  userCount={userCount}
-                />
-              )}
+              <ConsumptionOriginSplit
+                byOrigin={byOrigin}
+                userCount={userCount}
+                isBeforeDataSince={isBeforeDataSince}
+              />
             </KpiCard>
           </div>
 

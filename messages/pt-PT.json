@@ -148,12 +148,12 @@
       "reportSnippets": {
         "accountsCreated": "Para {countries} {userCount} foram criadas contas.",
         "genderDistribution": "Desses utilizadores, {femaleCount} identifica-se como mulher, {maleCount} como homem, {nonBinaryCount} como não binário e {otherCount} como outro.",
-        "totalConsumptions": "No total, estes utilizadores criaram {totalConsumptions} consumos.",
+        "totalConsumptions": "No total, estão registados {totalConsumptions} consumos para estas contas.",
         "consumptionBreakdown": "{transportationCount} estão relacionados com o transporte, {electricityCount} com a eletricidade e {heatingCount} com o aquecimento.",
         "totalEmissions": "Isto equivale a um total de {totalEmissions}{unit} emissões ou {totalEnergy} kWh de energia utilizada.",
         "emissionsByCategory": "As {transportationEmissions}{unit} são provenientes dos transportes ({transportationEnergy} kWh), as {electricityEmissions}{unit} da eletricidade ({electricityEnergy} kWh) e as {heatingEmissions}{unit} do aquecimento ({heatingEnergy} kWh).",
         "consumptionOrigin": "De todos os consumos, {manualCount} foram introduzidos ou editados pelos próprios utilizadores, {recurringCount} foram criados automaticamente a partir de consumos recorrentes e {pvInvestmentCount} a partir de investimentos solares.",
-        "activity": "Nos 28 dias anteriores a este momento, {activeLast28Days, plural, one {# conta teve} other {# contas tiveram}} consumos introduzidos ou editados pelo utilizador ({activePrevious28Days} nos 28 dias anteriores a esses) e {withActiveRecurringRule, plural, one {# conta tem} other {# contas têm}} uma regra de consumo recorrente ativa."
+        "activity": "Nos 28 dias anteriores a este momento, {activeLast28Days, plural, one {# conta tem} other {# contas têm}} pelo menos um consumo introduzido ou editado pelo utilizador registado ({activePrevious28Days, number} nos 28 dias anteriores a esses) e {withActiveRecurringRule, plural, one {# conta tem} other {# contas têm}} uma regra de consumo recorrente ativa."
       },
       "title": "Relatório",
       "allCountries": "todos os países"
@@ -207,10 +207,11 @@
     "activity": {
       "title": "Atividade",
       "activeLast28Days": "contas ativas nos últimos 28 dias",
-      "previous28Days": "28 dias anteriores: {count}. Diferença: {change}",
+      "previous28Days": "28 dias anteriores: {count, number}. Diferença: {change}",
       "withActiveRecurringRule": "Contas com uma regra de consumo recorrente ativa",
-      "hint": "Ativa significa que na conta foi introduzido ou editado pelo menos um consumo à mão nos 28 dias anteriores a este momento. As entradas recorrentes automáticas não contam.",
-      "notAvailable": "Os dados de atividade estão disponíveis a partir de {date}."
+      "hint": "Ativa significa que a conta tem pelo menos uma entrada introduzida ou editada pelo utilizador registada nos 28 dias anteriores a este momento. As entradas recorrentes automáticas não contam.",
+      "notAvailable": "Os dados de atividade estão disponíveis a partir de {date}.",
+      "incomplete": "Os dados de atividade estão incompletos para esta seleção."
     },
     "origin": {
       "title": "Por origem",
@@ -218,7 +219,9 @@
       "recurring": "Recorrente automático",
       "pvInvestment": "Investimento solar",
       "perAccount": "Consumos por conta: {total} (dos quais introduzidos ou editados pelo utilizador: {manual})",
-      "hint": "A app cria todos os dias as entradas recorrentes automáticas a partir dos consumos recorrentes que os utilizadores configuraram. Se um utilizador editar uma delas, conta como introduzida ou editada pelo utilizador."
+      "hint": "A app cria todos os dias as entradas recorrentes automáticas a partir dos consumos recorrentes que os utilizadores configuraram. Se um utilizador editar uma delas, conta como introduzida ou editada pelo utilizador.",
+      "notAvailable": "A divisão por origem está disponível a partir de {date}.",
+      "incomplete": "Os dados de origem estão incompletos para esta seleção."
     }
   },
   "error": {

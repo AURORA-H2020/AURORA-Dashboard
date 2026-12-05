@@ -148,12 +148,12 @@
       "reportSnippets": {
         "accountsCreated": "Para {countries} se han creado {userCount} cuentas.",
         "genderDistribution": "De esos usuarios, {femaleCount} se identifica como mujer, {maleCount} como hombre, {nonBinaryCount} como no binario y {otherCount} como otro.",
-        "totalConsumptions": "En total, esos usuarios han creado {totalConsumptions} consumos.",
+        "totalConsumptions": "En total, hay {totalConsumptions} consumos registrados para esas cuentas.",
         "consumptionBreakdown": "{transportationCount} están relacionados con el transporte, {electricityCount} con la electricidad y {heatingCount} con la calefacción.",
         "totalEmissions": "Esto equivale a un total de {totalEmissions}{unit} emisiones o {totalEnergy} kWh de energía utilizada.",
         "emissionsByCategory": "Las {transportationEmissions}{unit} proceden del transporte ({transportationEnergy} kWh), las {electricityEmissions}{unit} proceden de la electricidad ({electricityEnergy} kWh) y las {heatingEmissions}{unit} proceden de la calefacción ({heatingEnergy} kWh).",
         "consumptionOrigin": "De todos los consumos, {manualCount} fueron introducidos o editados por los propios usuarios, {recurringCount} se crearon automáticamente a partir de consumos recurrentes y {pvInvestmentCount} a partir de inversiones solares.",
-        "activity": "En los 28 días anteriores a esta imagen, {activeLast28Days, plural, one {# cuenta tuvo} other {# cuentas tuvieron}} consumos introducidos o editados por el usuario ({activePrevious28Days} en los 28 días previos) y {withActiveRecurringRule, plural, one {# cuenta tiene} other {# cuentas tienen}} una regla de consumo recurrente activa."
+        "activity": "En los 28 días anteriores a esta imagen, {activeLast28Days, plural, one {# cuenta tiene} other {# cuentas tienen}} al menos un consumo introducido o editado por el usuario registrado ({activePrevious28Days, number} en los 28 días previos) y {withActiveRecurringRule, plural, one {# cuenta tiene} other {# cuentas tienen}} una regla de consumo recurrente activa."
       },
       "title": "Informe",
       "allCountries": "todos los países"
@@ -207,10 +207,11 @@
     "activity": {
       "title": "Actividad",
       "activeLast28Days": "cuentas activas en los últimos 28 días",
-      "previous28Days": "28 días anteriores: {count}. Diferencia: {change}",
+      "previous28Days": "28 días anteriores: {count, number}. Diferencia: {change}",
       "withActiveRecurringRule": "Cuentas con una regla de consumo recurrente activa",
-      "hint": "Activa significa que en la cuenta se introdujo o editó al menos un consumo a mano en los 28 días anteriores a la imagen. Las entradas recurrentes automáticas no cuentan.",
-      "notAvailable": "Los datos de actividad están disponibles para imágenes a partir del {date}."
+      "hint": "Activa significa que la cuenta tiene al menos una entrada introducida o editada por el usuario registrada en los 28 días anteriores a esta imagen. Las entradas recurrentes automáticas no cuentan.",
+      "notAvailable": "Los datos de actividad están disponibles para imágenes a partir del {date}.",
+      "incomplete": "Los datos de actividad están incompletos para esta selección."
     },
     "origin": {
       "title": "Por origen",
@@ -218,7 +219,9 @@
       "recurring": "Recurrente automático",
       "pvInvestment": "Inversión solar",
       "perAccount": "Consumos por cuenta: {total} (de ellos, introducidos o editados por el usuario: {manual})",
-      "hint": "La aplicación crea cada día las entradas recurrentes automáticas a partir de los consumos recurrentes que han configurado los usuarios. Si un usuario edita una de ellas, cuenta como introducida o editada por el usuario."
+      "hint": "La aplicación crea cada día las entradas recurrentes automáticas a partir de los consumos recurrentes que han configurado los usuarios. Si un usuario edita una de ellas, cuenta como introducida o editada por el usuario.",
+      "notAvailable": "El desglose por origen está disponible para imágenes a partir del {date}.",
+      "incomplete": "Los datos de origen están incompletos para esta selección."
     }
   },
   "error": {

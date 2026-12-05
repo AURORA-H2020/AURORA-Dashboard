@@ -148,12 +148,12 @@
       "reportSnippets": {
         "accountsCreated": "Za {countries} je bilo ustvarjenih {userCount} profilov.",
         "genderDistribution": "Od teh uporabnikov se jih {femaleCount} opredeljuje kot ženska, {maleCount} kot moški, {nonBinaryCount} kot nebinarni in {otherCount} kot drugo.",
-        "totalConsumptions": "Ti uporabniki so skupaj ustvarili {totalConsumptions} porabe.",
+        "totalConsumptions": "Za te profile je skupaj zabeleženih {totalConsumptions} porab.",
         "consumptionBreakdown": "{transportationCount} jih je povezanih s prevozom, {electricityCount} z električno energijo in {heatingCount} z ogrevanjem.",
         "totalEmissions": "To pomeni skupno {totalEmissions}{unit} emisij ali {totalEnergy} kWh porabljene energije.",
         "emissionsByCategory": "{transportationEmissions}{unit} so emisije prometa ({transportationEnergy} kWh), {electricityEmissions}{unit} električne energije ({electricityEnergy} kWh) in {heatingEmissions}{unit} ogrevanja ({heatingEnergy} kWh).",
         "consumptionOrigin": "Od vseh porab so jih uporabniki {manualCount} vnesli ali uredili sami, {recurringCount} je bilo ustvarjenih samodejno iz ponavljajočih porab in {pvInvestmentCount} iz naložb v sončne elektrarne.",
-        "activity": "Število profilov, v katerih je bila v 28 dneh pred tem posnetkom poraba vnesena ali urejena ročno: {activeLast28Days} ({activePrevious28Days} v 28 dneh pred tem); število profilov z aktivnim pravilom za ponavljajočo porabo: {withActiveRecurringRule}."
+        "activity": "Število profilov z vsaj eno porabo, ki jo je uporabnik vnesel ali uredil sam in je zabeležena v 28 dneh pred tem posnetkom: {activeLast28Days, number} ({activePrevious28Days, number} v 28 dneh pred tem); število profilov z aktivnim pravilom za ponavljajočo porabo: {withActiveRecurringRule, number}."
       },
       "title": "Poročilo",
       "allCountries": "vse države"
@@ -207,10 +207,11 @@
     "activity": {
       "title": "Aktivnost",
       "activeLast28Days": "aktivni profili v zadnjih 28 dneh",
-      "previous28Days": "Prejšnjih 28 dni: {count}. Razlika: {change}",
+      "previous28Days": "Prejšnjih 28 dni: {count, number}. Razlika: {change}",
       "withActiveRecurringRule": "Profili z aktivnim pravilom za ponavljajočo porabo",
-      "hint": "Aktiven pomeni, da je bila v profilu v 28 dneh pred posnetkom vsaj ena poraba vnesena ali urejena ročno. Samodejno ponovljeni vnosi se ne štejejo.",
-      "notAvailable": "Podatki o aktivnosti so na voljo za posnetke od {date}."
+      "hint": "Aktiven pomeni, da ima profil v 28 dneh pred tem posnetkom zabeležen vsaj en vnos, ki ga je uporabnik vnesel ali uredil sam. Samodejno ponovljeni vnosi se ne štejejo.",
+      "notAvailable": "Podatki o aktivnosti so na voljo za posnetke od {date}.",
+      "incomplete": "Podatki o aktivnosti za ta izbor niso popolni."
     },
     "origin": {
       "title": "Po izvoru",
@@ -218,7 +219,9 @@
       "recurring": "Samodejno ponovljeno",
       "pvInvestment": "Naložba v sončno elektrarno",
       "perAccount": "Porabe na profil: {total} (od tega vnesel ali uredil uporabnik: {manual})",
-      "hint": "Samodejno ponovljene vnose aplikacija vsak dan ustvari iz ponavljajočih porab, ki so jih nastavili uporabniki. Če uporabnik tak vnos uredi, se šteje kot vnesel ali uredil uporabnik."
+      "hint": "Samodejno ponovljene vnose aplikacija vsak dan ustvari iz ponavljajočih porab, ki so jih nastavili uporabniki. Če uporabnik tak vnos uredi, se šteje kot vnesel ali uredil uporabnik.",
+      "notAvailable": "Razdelitev po izvoru je na voljo za posnetke od {date}.",
+      "incomplete": "Podatki o izvoru za ta izbor niso popolni."
     }
   },
   "error": {

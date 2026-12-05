@@ -20,17 +20,23 @@ const cardClassName = "h-auto flex-1";
  * shown as they are.
  *
  * Snapshots before 7 December 2026 lack these counts; the card then says
- * from when they are available. The change since the comparison snapshot is
- * only shown if that snapshot has them too.
+ * from when they are available. For newer snapshots it says the data is
+ * incomplete for the selection. The change since the comparison snapshot is
+ * only shown if that snapshot has the counts too.
+ *
+ * @param props.isBeforeDataSince - Whether the selected snapshot is older
+ *   than the first export with these counts.
  */
 const ActivityCard = ({
   current,
   previous,
   reference,
+  isBeforeDataSince,
 }: {
   current: ActivityCounts | undefined;
   previous: ActivityCounts | undefined;
   reference: ChangeReference | undefined;
+  isBeforeDataSince: boolean;
 }): ReactNode => {
   const t = useTranslations();
   const format = useFormatter();
@@ -46,12 +52,14 @@ const ActivityCard = ({
         reference={undefined}
       >
         <InfoHint>
-          {t("dashboard.activity.notAvailable", {
-            date: format.dateTime(
-              new Date(ACTIVITY_DATA_SINCE),
-              snapshotDateFormat,
-            ),
-          })}
+          {isBeforeDataSince
+            ? t("dashboard.activity.notAvailable", {
+                date: format.dateTime(
+                  new Date(ACTIVITY_DATA_SINCE),
+                  snapshotDateFormat,
+                ),
+              })
+            : t("dashboard.activity.incomplete")}
         </InfoHint>
       </KpiCard>
     );
@@ -70,7 +78,7 @@ const ActivityCard = ({
           {t("dashboard.activity.activeLast28Days")}
           <span className="block text-muted-foreground">
             {t("dashboard.activity.previous28Days", {
-              count: format.number(current.activePrevious28Days),
+              count: current.activePrevious28Days,
               change: format.number(windowChange, {
                 signDisplay: "exceptZero",
               }),
@@ -81,8 +89,8 @@ const ActivityCard = ({
       previous={previous?.activeLast28Days}
       reference={reference}
     >
-      <ul className="border-t">
-        <li className="flex items-center gap-3 pt-3 text-sm">
+      <div className="border-t pt-3 text-sm">
+        <div className="flex items-center gap-3">
           <Repeat className="h-4 w-4 shrink-0" />
           <span className="flex-1">
             {t("dashboard.activity.withActiveRecurringRule")}
@@ -90,17 +98,14 @@ const ActivityCard = ({
           <span className="font-medium tabular-nums">
             {format.number(current.withActiveRecurringRule)}
           </span>
-          {reference && previous && (
-            <ChangeSince
-              compact
-              className="w-20 text-right"
-              current={current.withActiveRecurringRule}
-              previous={previous.withActiveRecurringRule}
-              reference={reference}
-            />
-          )}
-        </li>
-      </ul>
+        </div>
+        <ChangeSince
+          className="mt-1 pl-7"
+          current={current.withActiveRecurringRule}
+          previous={previous?.withActiveRecurringRule}
+          reference={reference}
+        />
+      </div>
       <InfoHint>{t("dashboard.activity.hint")}</InfoHint>
     </KpiCard>
   );

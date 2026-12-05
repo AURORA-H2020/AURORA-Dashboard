@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode } from "react";
 import { InfoHint } from "@/components/dashboard/infoHint";
+import { ACTIVITY_DATA_SINCE, snapshotDateFormat } from "@/lib/snapshots";
 import { ConsumptionOrigin, OriginCounts } from "@/models/dashboard-data";
 
 const originRows: {
@@ -32,18 +33,42 @@ const originRows: {
  * on its own it reads like app usage, while most consumptions are created
  * automatically.
  *
- * @param props.byOrigin - The split, summed over the selection.
+ * @param props.byOrigin - The split, summed over the selection, or
+ *   undefined if the snapshot lacks it for the selection. A note then says
+ *   from when it is available, or that it is incomplete.
  * @param props.userCount - The accounts of the selected countries.
+ * @param props.isBeforeDataSince - Whether the selected snapshot is older
+ *   than the first export with the split.
  */
 const ConsumptionOriginSplit = ({
   byOrigin,
   userCount,
+  isBeforeDataSince,
 }: {
-  byOrigin: OriginCounts;
+  byOrigin: OriginCounts | undefined;
   userCount: number;
+  isBeforeDataSince: boolean;
 }): ReactNode => {
   const t = useTranslations();
   const format = useFormatter();
+
+  if (!byOrigin) {
+    return (
+      <section className="flex flex-col gap-3 border-t pt-3">
+        <h3 className="text-sm font-medium">{t("dashboard.origin.title")}</h3>
+        <InfoHint>
+          {isBeforeDataSince
+            ? t("dashboard.origin.notAvailable", {
+                date: format.dateTime(
+                  new Date(ACTIVITY_DATA_SINCE),
+                  snapshotDateFormat,
+                ),
+              })
+            : t("dashboard.origin.incomplete")}
+        </InfoHint>
+      </section>
+    );
+  }
 
   const total = byOrigin.manual + byOrigin.recurring + byOrigin.pvInvestment;
   const share = (count: number): string => {

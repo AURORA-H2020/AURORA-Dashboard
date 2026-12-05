@@ -20,44 +20,59 @@ import {
   TimelineSeries,
 } from "@/models/dashboard-data";
 import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
-import { GlobalSummaryConsumptionsByOrigin } from "@/models/firestore/global-summary/city/category/global-summary-consumptions-by-origin";
+import { GlobalSummaryCategory } from "@/models/firestore/global-summary/city/category/global-summary-category";
 import { GlobalSummaryCity } from "@/models/firestore/global-summary/city/global-summary-city";
 import { GlobalSummary } from "@/models/firestore/global-summary/global-summary";
 
 const origins: ConsumptionOrigin[] = ["manual", "recurring", "pvInvestment"];
 
+/** Counts in a snapshot must be non-negative safe integers. */
 const isCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
+  Number.isSafeInteger(value) && (value as number) >= 0;
 
-/** Reads a city's activity counts, or undefined if any is missing. */
+/**
+ * Reads a city's activity counts, or undefined if any of them (or the city's
+ * user count) is missing or invalid. Each count is capped at the city's
+ * user count, as no more accounts than the city has can be active.
+ */
 const readActivity = (
   users: GlobalSummaryCity["users"] | undefined,
 ): ActivityCounts | undefined => {
   if (
-    !isCount(users?.activeUsersLast28Days) ||
+    !isCount(users?.userCount) ||
+    !isCount(users.activeUsersLast28Days) ||
     !isCount(users.activeUsersPrevious28Days) ||
     !isCount(users.usersWithActiveRecurringRule)
   ) {
     return undefined;
   }
+  const cap = (value: number) => Math.min(value, users.userCount);
   return {
-    activeLast28Days: users.activeUsersLast28Days,
-    activePrevious28Days: users.activeUsersPrevious28Days,
-    withActiveRecurringRule: users.usersWithActiveRecurringRule,
+    activeLast28Days: cap(users.activeUsersLast28Days),
+    activePrevious28Days: cap(users.activeUsersPrevious28Days),
+    withActiveRecurringRule: cap(users.usersWithActiveRecurringRule),
   };
 };
 
-/** Reads a category's split by origin, or undefined if it is missing. */
+/**
+ * Reads a category's split by origin, or undefined if it is missing, has an
+ * invalid count or does not add up to the category's consumption count.
+ */
 const readOrigin = (
-  byOrigin: GlobalSummaryConsumptionsByOrigin | undefined,
-): OriginCounts | undefined =>
-  byOrigin && origins.every((origin) => isCount(byOrigin[origin]))
-    ? {
-        manual: byOrigin.manual,
-        recurring: byOrigin.recurring,
-        pvInvestment: byOrigin.pvInvestment,
-      }
-    : undefined;
+  category: GlobalSummaryCategory,
+): OriginCounts | undefined => {
+  const byOrigin = category.consumptionsByOrigin;
+  if (!byOrigin || !origins.every((origin) => isCount(byOrigin[origin]))) {
+    return undefined;
+  }
+  const sum = byOrigin.manual + byOrigin.recurring + byOrigin.pvInvestment;
+  if (sum !== (category.consumptionsCount ?? 0)) return undefined;
+  return {
+    manual: byOrigin.manual,
+    recurring: byOrigin.recurring,
+    pvInvestment: byOrigin.pvInvestment,
+  };
+};
 
 const emptyOrigin = (): OriginCounts => ({
   manual: 0,
@@ -83,9 +98,10 @@ const emptyCategoryDetail = (): CategorySourceDetail => ({
  * Tolerates missing arrays, which older snapshots may lack.
  *
  * Activity counts and the split by origin only exist in snapshots from
- * 7 December 2026. They are set when the snapshot has them, and left out for
- * a country if any of its cities (or category entries) lacks them, so a
- * partial sum is never shown as a total.
+ * 7 December 2026. They are set when the snapshot has them. Activity is left
+ * out for a country if any of its cities lacks valid counts, and the split
+ * for a category of a country if any of its entries is missing or invalid,
+ * so a partial sum is never shown as a total.
  */
 export function getMetaData(
   globalSummaryData: GlobalSummary | undefined,
@@ -95,12 +111,16 @@ export function getMetaData(
   const cities = (globalSummaryData.countries ?? []).flatMap(
     (country) => country.cities ?? [],
   );
+  // Whether the snapshot has the fields at all (even if some are invalid)
   const snapshotHasActivity = cities.some(
-    (city) => readActivity(city.users) !== undefined,
+    (city) =>
+      city.users?.activeUsersLast28Days !== undefined ||
+      city.users?.activeUsersPrevious28Days !== undefined ||
+      city.users?.usersWithActiveRecurringRule !== undefined,
   );
   const snapshotHasOrigin = cities.some((city) =>
     (city.categories ?? []).some(
-      (category) => readOrigin(category.consumptionsByOrigin) !== undefined,
+      (category) => category.consumptionsByOrigin !== undefined,
     ),
   );
 
@@ -116,14 +136,12 @@ export function getMetaData(
       genders: { male: 0, female: 0, nonBinary: 0, other: 0 },
     };
     let activity = snapshotHasActivity ? emptyActivity() : undefined;
-    let origin: Record<ConsumptionCategory, OriginCounts> | undefined =
-      snapshotHasOrigin
-        ? {
-            electricity: emptyOrigin(),
-            heating: emptyOrigin(),
-            transportation: emptyOrigin(),
-          }
-        : undefined;
+    // Per category, so an invalid entry only hides that category's split
+    const origin: Record<ConsumptionCategory, OriginCounts | undefined> = {
+      electricity: snapshotHasOrigin ? emptyOrigin() : undefined,
+      heating: snapshotHasOrigin ? emptyOrigin() : undefined,
+      transportation: snapshotHasOrigin ? emptyOrigin() : undefined,
+    };
 
     for (const city of country.cities ?? []) {
       entry.userCount += city.users?.userCount ?? 0;
@@ -148,14 +166,13 @@ export function getMetaData(
         detail.carbonEmissions += category.carbonEmissions ?? 0;
         detail.energyExpended += category.energyExpended ?? 0;
 
-        if (origin) {
-          const categoryOrigin = readOrigin(category.consumptionsByOrigin);
-          if (categoryOrigin) {
-            for (const key of origins) {
-              origin[category.category][key] += categoryOrigin[key];
-            }
+        const categoryOrigin = origin[category.category];
+        if (categoryOrigin) {
+          const entryOrigin = readOrigin(category);
+          if (entryOrigin) {
+            for (const key of origins) categoryOrigin[key] += entryOrigin[key];
           } else {
-            origin = undefined;
+            origin[category.category] = undefined;
           }
         }
 
@@ -178,10 +195,10 @@ export function getMetaData(
     }
 
     if (activity) entry.activity = activity;
-    if (origin) {
-      for (const category of allCategories) {
-        entry.consumptions[category].byOrigin = origin[category];
-      }
+    for (const category of allCategories) {
+      const categoryOrigin = origin[category];
+      if (categoryOrigin)
+        entry.consumptions[category].byOrigin = categoryOrigin;
     }
 
     return entry;
