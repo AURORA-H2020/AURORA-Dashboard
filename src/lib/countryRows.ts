@@ -75,3 +75,34 @@ export function sortRowsByValue<T extends { isGroup: boolean; value: number }>(
     return b.value - a.value;
   });
 }
+
+/** Query parameter for the country filter, e.g. `?countries=<id>,<id>`. */
+export const COUNTRIES_PARAM = "countries";
+
+const COUNTRY_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+/**
+ * Reads the country filter from `?countries=`. A missing or empty parameter
+ * means all countries. Malformed and repeated IDs are dropped; IDs that are
+ * not in the snapshot are ignored by the dashboard.
+ */
+export function parseCountriesParam(value: string | null): string[] {
+  if (!value) return [];
+  const ids = value
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => COUNTRY_ID_PATTERN.test(id));
+  return Array.from(new Set(ids));
+}
+
+/** Writes the country filter to a query string; all countries removes it. */
+export function setCountriesParam(
+  search: string,
+  countryIDs: string[],
+): string {
+  const params = new URLSearchParams(search);
+  if (countryIDs.length > 0) params.set(COUNTRIES_PARAM, countryIDs.join(","));
+  else params.delete(COUNTRIES_PARAM);
+  // Keep the commas readable in shared links
+  return params.toString().replace(/%2C/gi, ",");
+}

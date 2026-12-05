@@ -52,7 +52,8 @@ const useSnapshotNavigation = () => {
       if (value === undefined) params.delete(key);
       else params.set(key, value);
     }
-    const query = params.toString();
+    // Keep the commas of `?countries=` readable in shared links
+    const query = params.toString().replace(/%2C/gi, ",");
     startTransition(() => {
       router.push(query ? `${pathname}?${query}` : pathname, {
         scroll: false,

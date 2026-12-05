@@ -1,6 +1,7 @@
 "use client";
 
 import { BlocksIcon, Globe, Info, UsersIcon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode, useMemo, useState } from "react";
 import { AutoReport } from "@/components/dashboard/autoReport";
@@ -32,7 +33,13 @@ import {
   categories,
   consumptionMapping,
 } from "@/lib/constants/consumption-constants";
-import { getCountryColor, getCountryRows } from "@/lib/countryRows";
+import {
+  COUNTRIES_PARAM,
+  getCountryColor,
+  getCountryRows,
+  parseCountriesParam,
+  setCountriesParam,
+} from "@/lib/countryRows";
 import { CompareSelection, SnapshotFile } from "@/lib/snapshots";
 import {
   getCountryTotals,
@@ -67,7 +74,21 @@ const Dashboard = ({
   const format = useFormatter();
   const { countryLabel } = useCountryLabel();
 
-  const [pickedCountryIDs, setPickedCountryIDs] = useState<string[]>([]);
+  // The country filter lives in the URL (`?countries=`), so links can be
+  // shared. Updating it replaces the URL without loading the page again.
+  const searchParams = useSearchParams();
+  const pickedCountryIDs = useMemo(
+    () => parseCountriesParam(searchParams.get(COUNTRIES_PARAM)),
+    [searchParams],
+  );
+  const setPickedCountryIDs = (countryIDs: string[]) => {
+    const query = setCountriesParam(window.location.search, countryIDs);
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}`,
+    );
+  };
   const [selectedCategories, setSelectedCategories] =
     useState<ConsumptionCategory[]>(categories);
 
