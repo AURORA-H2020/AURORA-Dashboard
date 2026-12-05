@@ -8,6 +8,7 @@ import { CategoryBarChart } from "@/components/charts/categoryCharts";
 import { CalculationModeSelect } from "@/components/dashboard/calculationModeSelect";
 import { EnergyModeTabs } from "@/components/dashboard/energyModeTabs";
 import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
+import { useSnapshotScopedState } from "@/components/dashboard/useSnapshotScopedState";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { labelMappings } from "@/lib/constants/consumption-constants";
 import { sortRowsByValue } from "@/lib/countryRows";
+import { snapshotDay } from "@/lib/snapshots";
 import { getLabelCounts } from "@/lib/transformData";
 import {
   getYearsInSummary,
@@ -50,15 +52,17 @@ const LabelSummary = ({
   const { rowLabel } = useCountryLabel();
 
   const years = getYearsInSummary(globalSummaryData);
-  const snapshotYear = new Date(globalSummaryData.date)
-    .getFullYear()
-    .toString();
+  // Default: the snapshot's (Berlin) year, or the latest year with data.
+  // Reset when another snapshot is selected.
+  const snapshotYear = snapshotDay(globalSummaryData.date).slice(0, 4);
 
   const [calculationMode, setCalculationMode] =
     useState<CalculationMode>("absolute");
   const [energyMode, setEnergyMode] = useState<EnergyMode>("carbon");
-  const [selectedYear, setSelectedYear] = useState<string>(
+  const [selectedYear, setSelectedYear] = useSnapshotScopedState<string>(
+    globalSummaryData.date,
     years.includes(snapshotYear) ? snapshotYear : (years[0] ?? snapshotYear),
+    (year) => years.includes(year),
   );
 
   const data = useMemo(() => {

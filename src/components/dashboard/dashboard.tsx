@@ -108,10 +108,15 @@ const Dashboard = ({
   const previousTotals: CountryTotals[] | undefined =
     comparison.status === "ok" ? comparison.countries : undefined;
 
+  // With all countries, each snapshot is summed on its own (countries that
+  // only exist in one of them count there); otherwise both use the picked IDs
   const sumOf = (
     totals: CountryTotals[] | undefined,
     pick: (country: CountryTotals) => number,
-  ) => (totals ? sumCountryTotals(totals, countryIDs, pick) : undefined);
+  ) =>
+    totals
+      ? sumCountryTotals(totals, isAllCountries ? undefined : pickedIDs, pick)
+      : undefined;
 
   const categoryCounts = (totals: CountryTotals[] | undefined) =>
     totals
@@ -140,8 +145,8 @@ const Dashboard = ({
 
   return (
     <>
-      <div className="flex flex-col gap-2 rounded-lg border bg-card p-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 rounded-lg border bg-card p-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Select
             value={
               selectedCategories.length > 1 ? "all" : selectedCategories[0]
@@ -173,6 +178,7 @@ const Dashboard = ({
             selected={pickedIDs}
             onChange={setPickedCountryIDs}
             triggerLabel={countryTriggerLabel}
+            listLabel={t("dashboard.filter.countries")}
             resetLabel={t("dashboard.filter.allCountries", {
               count: availableIDs.length,
             })}
@@ -180,7 +186,7 @@ const Dashboard = ({
             emptyText={t("dashboard.filter.noCountryFound")}
           />
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <SnapshotPicker
             snapshots={snapshots}
             currentDate={globalSummaryData.date}

@@ -144,16 +144,16 @@ export function getYearsInSummary(
   const yearsSet = new Set<string>();
 
   // Traverse the structure to reach the GlobalSummaryCategoryTemporalYear level
-  globalSummaryData?.countries.forEach((country) => {
-    country.cities.forEach((city) => {
-      city.categories.forEach((category) => {
-        category.temporal.forEach((temporalYear) => {
-          // Add the year to the Set
-          yearsSet.add(temporalYear.year);
-        });
-      });
-    });
-  });
+  // Older or partial snapshots may lack any of these arrays
+  for (const country of globalSummaryData?.countries ?? []) {
+    for (const city of country.cities ?? []) {
+      for (const category of city.categories ?? []) {
+        for (const temporalYear of category.temporal ?? []) {
+          if (temporalYear?.year) yearsSet.add(String(temporalYear.year));
+        }
+      }
+    }
+  }
 
   // Convert the Set to an Array to return the years
   return Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));

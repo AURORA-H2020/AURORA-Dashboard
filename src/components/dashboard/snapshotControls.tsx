@@ -2,8 +2,15 @@
 
 import { CalendarIcon, GitCompareArrows, Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
-import { ReactNode, useState, useTransition } from "react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import {
+  KeyboardEvent,
+  ReactNode,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -12,15 +19,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { getDateFnsLocale } from "@/lib/dateLocale";
 import {
+  CompareMode,
   CompareSelection,
   compareSelectionToParam,
   DEFAULT_COMPARE_DAYS,
   dateToDay,
   dayToDate,
-  dayToTarget,
   findNearestSnapshot,
-  isApproximateMatch,
   PROJECT_END_DATE,
   SnapshotFile,
   snapshotDateFormat,
@@ -65,6 +72,10 @@ const PendingIcon = ({
 }): ReactNode =>
   isPending ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : icon;
 
+/** Trigger button whose label may wrap on narrow screens. */
+const triggerClassName =
+  "h-auto min-h-10 justify-start gap-2 whitespace-normal py-2 text-left font-normal";
+
 /**
  * Shows the date of the selected snapshot and lets users pick another day.
  * Days without a snapshot use the nearest one.
@@ -78,12 +89,14 @@ const SnapshotPicker = ({
 }): ReactNode => {
   const t = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
   const { navigate, isPending } = useSnapshotNavigation();
   const [open, setOpen] = useState(false);
 
   const first = snapshots[0];
   const latest = snapshots[snapshots.length - 1];
-  const selectedDay = dayToDate(snapshotDay(currentDate));
+  const currentDay = snapshotDay(currentDate);
+  const selectedDay = dayToDate(currentDay);
 
   const selectFile = (snapshot: SnapshotFile | undefined) => {
     if (!snapshot) return;
@@ -94,15 +107,13 @@ const SnapshotPicker = ({
   };
 
   const handleSelect = (date: Date | undefined) => {
-    const target = date ? dayToTarget(dateToDay(date)) : undefined;
-    if (target === undefined) return;
-    selectFile(findNearestSnapshot(snapshots, target));
+    if (date) selectFile(findNearestSnapshot(snapshots, dateToDay(date)));
   };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="justify-start gap-2 font-normal">
+        <Button variant="outline" className={triggerClassName}>
           <PendingIcon
             isPending={isPending}
             icon={<CalendarIcon className="h-4 w-4 shrink-0 opacity-70" />}
@@ -115,6 +126,7 @@ const SnapshotPicker = ({
       <PopoverContent className="w-auto p-0" align="end">
         <Calendar
           mode="single"
+          locale={getDateFnsLocale(locale)}
           selected={selectedDay}
           defaultMonth={selectedDay}
           onSelect={handleSelect}
@@ -130,7 +142,7 @@ const SnapshotPicker = ({
             variant="secondary"
             size="sm"
             onClick={() => selectFile(latest)}
-            disabled={latest?.date === currentDate}
+            disabled={!latest || snapshotDay(latest.date) === currentDay}
           >
             {t("dashboard.snapshots.showLatest")}
           </Button>
@@ -144,6 +156,10 @@ const SnapshotPicker = ({
  * Lets users choose the snapshot that "change since" compares with: 28 days
  * before the selected snapshot (default), the project end, or any day.
  * The choice is stored in `?compare=`, so links can be shared.
+ *
+ * The presets are a radio group: arrow keys move between them, Enter, Space
+ * or a click applies one (each change loads the page again, so arrow keys do
+ * not apply it right away).
  */
 const ComparePicker = ({
   snapshots,
@@ -158,12 +174,20 @@ const ComparePicker = ({
 }): ReactNode => {
   const t = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
   const { navigate, isPending } = useSnapshotNavigation();
   const [open, setOpen] = useState(false);
-  const [showCalendar, setShowCalendar] = useState(selection.mode === "date");
+  const [checked, setChecked] = useState<CompareMode>(selection.mode);
+  const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const groupLabelId = useId();
 
   const formatDate = (date: number | Date) =>
     format.dateTime(new Date(date), snapshotDateFormat);
+
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) setChecked(selection.mode);
+  };
 
   const select = (next: CompareSelection) => {
     setOpen(false);
@@ -184,7 +208,7 @@ const ComparePicker = ({
 
   let status: string | undefined;
   if (comparison.status === "ok") {
-    if (isApproximateMatch(comparison.date, comparison.target)) {
+    if (snapshotDay(comparison.date) !== comparison.requestedDay) {
       status = t("dashboard.compare.nearestUsed", {
         date: formatDate(comparison.date),
       });
@@ -197,40 +221,45 @@ const ComparePicker = ({
     status = t("dashboard.compare.unavailable");
   }
 
-  const options: {
-    key: string;
-    label: string;
-    active: boolean;
-    onClick: () => void;
-  }[] = [
+  const options: { mode: CompareMode; label: string; apply: () => void }[] = [
     {
-      key: "28d",
-      label: t("dashboard.compare.daysEarlier", {
-        days: DEFAULT_COMPARE_DAYS,
-      }),
-      active: selection.mode === "28d",
-      onClick: () => select({ mode: "28d" }),
+      mode: "28d",
+      label: t("dashboard.compare.daysEarlier", { days: DEFAULT_COMPARE_DAYS }),
+      apply: () => select({ mode: "28d" }),
     },
     {
-      key: "project-end",
+      mode: "project-end",
       label: t("dashboard.compare.projectEnd", {
         date: formatDate(PROJECT_END_DATE),
       }),
-      active: selection.mode === "project-end",
-      onClick: () => select({ mode: "project-end" }),
+      apply: () => select({ mode: "project-end" }),
     },
     {
-      key: "date",
+      mode: "date",
       label: t("dashboard.compare.chooseDate"),
-      active: selection.mode === "date",
-      onClick: () => setShowCalendar(true),
+      // The day is picked in the calendar below
+      apply: () => setChecked("date"),
     },
   ];
 
+  const handleKeyDown = (event: KeyboardEvent, index: number) => {
+    const step =
+      event.key === "ArrowDown" || event.key === "ArrowRight"
+        ? 1
+        : event.key === "ArrowUp" || event.key === "ArrowLeft"
+          ? -1
+          : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const next = (index + step + options.length) % options.length;
+    setChecked(options[next].mode);
+    radioRefs.current[next]?.focus();
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="justify-start gap-2 font-normal">
+        <Button variant="outline" className={triggerClassName}>
           <PendingIcon
             isPending={isPending}
             icon={<GitCompareArrows className="h-4 w-4 shrink-0 opacity-70" />}
@@ -242,36 +271,54 @@ const ComparePicker = ({
         className="w-auto max-w-[calc(100vw-2rem)] p-0"
         align="end"
       >
-        <div className="flex flex-col p-1" role="radiogroup">
-          {options.map((option) => (
-            <button
-              key={option.key}
-              type="button"
-              role="radio"
-              aria-checked={option.active}
-              onClick={option.onClick}
-              className={cn(
-                "flex items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent",
-                option.active && "font-medium",
-              )}
-            >
-              <span
+        <p
+          id={groupLabelId}
+          className="px-3 pt-3 text-xs font-medium text-muted-foreground"
+        >
+          {t("dashboard.compare.groupLabel")}
+        </p>
+        <div
+          className="flex flex-col p-1"
+          role="radiogroup"
+          aria-labelledby={groupLabelId}
+        >
+          {options.map((option, index) => {
+            const isChecked = checked === option.mode;
+            return (
+              <button
+                key={option.mode}
+                ref={(element) => {
+                  radioRefs.current[index] = element;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={isChecked}
+                tabIndex={isChecked ? 0 : -1}
+                onClick={() => {
+                  setChecked(option.mode);
+                  option.apply();
+                }}
+                onKeyDown={(event) => handleKeyDown(event, index)}
                 className={cn(
-                  "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-primary",
+                  "flex items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                  isChecked && "font-medium",
                 )}
               >
-                {option.active && (
-                  <span className="h-2 w-2 rounded-full bg-primary" />
-                )}
-              </span>
-              {option.label}
-            </button>
-          ))}
+                <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-primary">
+                  {isChecked && (
+                    <span className="h-2 w-2 rounded-full bg-primary" />
+                  )}
+                </span>
+                {option.label}
+              </button>
+            );
+          })}
         </div>
-        {showCalendar && (
+        {checked === "date" && (
           <Calendar
             className="border-t"
             mode="single"
+            locale={getDateFnsLocale(locale)}
             selected={selection.mode === "date" ? selectedDay : undefined}
             defaultMonth={selectedDay ?? dayToDate(snapshotDay(currentDate))}
             onSelect={(date) => {

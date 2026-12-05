@@ -48,10 +48,9 @@ export interface CountryTotals {
 export type SnapshotComparison =
   | {
       status: "ok";
-      file: string;
       date: number;
-      /** Requested time, to tell when the nearest snapshot was used. */
-      target: number;
+      /** Requested Berlin day (YYYY-MM-DD), to tell when the nearest snapshot was used. */
+      requestedDay: string;
       countries: CountryTotals[];
     }
   | { status: "noEarlierSnapshot" | "sameSnapshot" | "unavailable" };

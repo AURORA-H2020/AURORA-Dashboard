@@ -94,16 +94,19 @@ export function getCountryTotals(metaData: MetaData): CountryTotals[] {
 }
 
 /**
- * Sums one count over the given countries. Countries missing from the
- * snapshot (e.g. not yet present in an older one) count as 0.
+ * Sums one count over the countries of one snapshot.
+ *
+ * @param countryIDs - The countries to include, or undefined for all
+ *   countries of this snapshot. Countries missing from the snapshot (e.g.
+ *   not yet present in an older one) count as 0.
  */
 export function sumCountryTotals(
   totals: CountryTotals[],
-  countryIDs: string[],
+  countryIDs: string[] | undefined,
   pick: (country: CountryTotals) => number,
 ): number {
   return totals
-    .filter((country) => countryIDs.includes(country.countryID))
+    .filter((country) => !countryIDs || countryIDs.includes(country.countryID))
     .reduce((sum, country) => sum + pick(country), 0);
 }
 
@@ -118,7 +121,13 @@ export function sumConsumptionCounts(
   );
 }
 
-/** Sums the per-country entries into one summary. */
+/**
+ * Sums the per-country entries into one summary.
+ *
+ * Emissions and energy are rounded per country before they are added up (and
+ * the total per country is rounded once), as the dashboard has always done,
+ * so published figures stay the same.
+ */
 export function getMetaDataSummary(metaData: MetaData): MetaDataSummary {
   const summary: MetaDataSummary = {
     userCount: 0,
@@ -138,17 +147,24 @@ export function getMetaDataSummary(metaData: MetaData): MetaDataSummary {
       summary.genders[gender] += country.genders[gender];
     }
 
+    const countryTotal = { count: 0, carbonEmissions: 0, energyExpended: 0 };
     for (const category of allCategories) {
       const source = country.consumptions[category];
-      for (const target of [
-        summary.consumptions[category],
-        summary.consumptions.total,
-      ]) {
-        target.count += source.count;
-        target.carbonEmissions += source.carbonEmissions;
-        target.energyExpended += source.energyExpended;
-      }
+      const target = summary.consumptions[category];
+      target.count += source.count;
+      target.carbonEmissions += Math.round(source.carbonEmissions);
+      target.energyExpended += Math.round(source.energyExpended);
+      countryTotal.count += source.count;
+      countryTotal.carbonEmissions += source.carbonEmissions;
+      countryTotal.energyExpended += source.energyExpended;
     }
+    summary.consumptions.total.count += countryTotal.count;
+    summary.consumptions.total.carbonEmissions += Math.round(
+      countryTotal.carbonEmissions,
+    );
+    summary.consumptions.total.energyExpended += Math.round(
+      countryTotal.energyExpended,
+    );
   }
 
   return summary;

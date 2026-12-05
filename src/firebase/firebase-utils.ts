@@ -9,14 +9,18 @@ import {
 import { unstable_cache } from "next/cache";
 import { firebaseApp } from "@/firebase/config";
 import { FirebaseConstants } from "@/firebase/firebase-constants";
+import { parseSnapshotPayload } from "@/lib/snapshots";
+import { getCountryTotals, getMetaData } from "@/lib/transformData";
 import { CountryData } from "@/models/country-data";
+import { CountryTotals } from "@/models/dashboard-data";
 import { BackupUserData } from "@/models/extensions";
 
 /**
- * Downloads a file from Firebase Storage.
+ * Downloads a JSON file from Firebase Storage.
  *
  * @param {string} path - The path of the file to download.
  * @return {Promise<any>} A promise that resolves to the downloaded file.
+ * @throws If the download fails (e.g. an HTTP error) or the file is not JSON.
  */
 const downloadFile = async (path: string): Promise<any> => {
   const firebaseStorage = getStorage(firebaseApp);
@@ -24,6 +28,9 @@ const downloadFile = async (path: string): Promise<any> => {
 
   const downloadURL = await getDownloadURL(storageRef);
   const response = await fetch(downloadURL, { next: { revalidate: 3600 } });
+  if (!response.ok) {
+    throw new Error(`Download of ${path} failed: HTTP ${response.status}`);
+  }
   const downloadedFile = await response.json();
 
   return downloadedFile;
@@ -77,6 +84,31 @@ export const firebaseStorageDownloadFile = async (
 ) => {
   return await downloadFile(`${path}/${fileName}`);
 };
+
+/**
+ * Returns the totals per country of a dashboard snapshot, used as the
+ * baseline for "change since". Snapshots do not change once written, so the
+ * result is cached by file name. Invalid downloads throw and are not cached.
+ *
+ * @param {string} fileName - The snapshot file name.
+ * @param {number} fallbackDate - The time from the file name, used if the
+ *   snapshot has no valid date.
+ */
+export const firebaseStorageGetSnapshotTotals = unstable_cache(
+  async (
+    fileName: string,
+    fallbackDate: number,
+  ): Promise<{ date: number; countries: CountryTotals[] }> => {
+    const payload = await downloadFile(
+      `${FirebaseConstants.buckets.auroraDashboard.folders.dashboardData.name}/${fileName}`,
+    );
+    const data = parseSnapshotPayload(payload, fallbackDate);
+    if (!data) throw new Error(`Invalid snapshot: ${fileName}`);
+    return { date: data.date, countries: getCountryTotals(getMetaData(data)) };
+  },
+  ["firebaseStorageGetSnapshotTotals"],
+  { revalidate: 86400 },
+);
 
 /**
  * Retrieves the latest country file from the specified path in the Firebase storage.

@@ -49,6 +49,7 @@ const MultiSelectPopover = ({
   selected,
   onChange,
   triggerLabel,
+  listLabel,
   resetLabel,
   searchPlaceholder,
   emptyText,
@@ -59,6 +60,8 @@ const MultiSelectPopover = ({
   selected: string[];
   onChange: (selected: string[]) => void;
   triggerLabel: string;
+  /** Accessible name of the list, e.g. "Countries". */
+  listLabel: string;
   resetLabel: string;
   searchPlaceholder: string;
   emptyText: string;
@@ -82,24 +85,28 @@ const MultiSelectPopover = ({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className={cn("justify-between gap-2 font-normal", className)}
+          className={cn(
+            "h-auto min-h-10 justify-between gap-2 whitespace-normal py-2 text-left font-normal",
+            className,
+          )}
         >
           <span className="flex min-w-0 items-center gap-2">
             {icon}
-            <span className="truncate">{triggerLabel}</span>
+            <span>{triggerLabel}</span>
           </span>
           <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-72 p-0" align="start">
-        <Command filter={filterByLabel}>
+        <Command filter={filterByLabel} label={searchPlaceholder}>
           <CommandInput placeholder={searchPlaceholder} />
-          <CommandList>
+          <CommandList label={listLabel} aria-multiselectable="true">
             <CommandEmpty>{emptyText}</CommandEmpty>
             <CommandGroup>
               <CommandItem
                 value="__reset__"
                 keywords={[resetLabel]}
+                aria-checked={selected.length === 0}
                 onSelect={() => onChange([])}
               >
                 <CheckMark checked={selected.length === 0} />
@@ -113,6 +120,7 @@ const MultiSelectPopover = ({
                   key={option.value}
                   value={option.value}
                   keywords={[option.label]}
+                  aria-checked={selected.includes(option.value)}
                   onSelect={() => toggle(option.value)}
                 >
                   <CheckMark checked={selected.includes(option.value)} />
@@ -140,6 +148,7 @@ const MultiSelectPopover = ({
 
 const CheckMark = ({ checked }: { checked: boolean }): ReactNode => (
   <span
+    aria-hidden="true"
     className={cn(
       "mr-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-primary",
       checked ? "bg-primary text-primary-foreground" : "opacity-50",

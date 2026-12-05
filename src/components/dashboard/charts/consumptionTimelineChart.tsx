@@ -10,9 +10,11 @@ import { EnergyModeTabs } from "@/components/dashboard/energyModeTabs";
 import { MultiSelectPopover } from "@/components/dashboard/multiSelectPopover";
 import { NegativeValuesHint } from "@/components/dashboard/negativeValuesHint";
 import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
+import { useSnapshotScopedState } from "@/components/dashboard/useSnapshotScopedState";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { getCountryColor, SMALLER_COUNTRIES_COLOR } from "@/lib/countryRows";
+import { snapshotDay } from "@/lib/snapshots";
 import { getTimelineData } from "@/lib/transformData";
 import {
   getYearsInSummary,
@@ -50,18 +52,37 @@ const ConsumptionTimelineChart = ({
   const locale = useLocale();
   const { rowLabel } = useCountryLabel();
 
-  const snapshotYear = new Date(globalSummaryData.date).getFullYear();
-  const [dateRange, setDateRange] = useState<DateRange | undefined>({
-    from: new Date(snapshotYear - 1, 0, 1),
-    to: new Date(snapshotYear, 11, 31),
-  });
+  // Default range: from January of the year before the snapshot's (Berlin)
+  // year to December of that year. Reset when another snapshot is selected.
+  const snapshotYear = Number(snapshotDay(globalSummaryData.date).slice(0, 4));
+  const defaultRange = useMemo<DateRange>(
+    () => ({
+      from: new Date(snapshotYear - 1, 0, 1),
+      to: new Date(snapshotYear, 11, 31),
+    }),
+    [snapshotYear],
+  );
+  const [dateRange, setDateRange] = useSnapshotScopedState<
+    DateRange | undefined
+  >(globalSummaryData.date, defaultRange);
   const [energyMode, setEnergyMode] = useState<EnergyMode>("carbon");
   const [shownKeys, setShownKeys] = useState<string[]>([]);
 
-  // Rows that are no longer part of the selection are dropped
+  // Lines that can be added: every row, plus each country inside the
+  // "Smaller countries" group on its own. The total line is not affected.
+  const overlayRows = useMemo(() => {
+    const members = rows
+      .filter((row) => row.isGroup)
+      .flatMap((row) => row.countryIDs)
+      .map((id) => ({ key: id, countryIDs: [id], isGroup: false }))
+      .sort((a, b) => rowLabel(a).localeCompare(rowLabel(b)));
+    return [...rows, ...members];
+  }, [rows, rowLabel]);
+
+  // Lines that are no longer part of the selection are dropped
   const shownRows = useMemo(
-    () => rows.filter((row) => shownKeys.includes(row.key)),
-    [rows, shownKeys],
+    () => overlayRows.filter((row) => shownKeys.includes(row.key)),
+    [overlayRows, shownKeys],
   );
   const totalLabel = t("country.allSelectedCountries");
 
@@ -102,7 +123,7 @@ const ConsumptionTimelineChart = ({
     ],
   );
 
-  const options = rows.map((row) => ({
+  const options = overlayRows.map((row) => ({
     value: row.key,
     label: rowLabel(row),
     color: row.isGroup ? SMALLER_COUNTRIES_COLOR : getCountryColor(row.key),
@@ -133,6 +154,7 @@ const ConsumptionTimelineChart = ({
                   count: shownRows.length,
                 })
           }
+          listLabel={t("dashboard.consumptionTimeline.linesLabel")}
           resetLabel={t("dashboard.consumptionTimeline.totalOnly")}
           searchPlaceholder={t("dashboard.filter.searchCountries")}
           emptyText={t("dashboard.filter.noCountryFound")}

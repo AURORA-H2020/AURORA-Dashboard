@@ -6,14 +6,15 @@ import { DownloadSnapshotButton } from "@/components/dashboard/downloadSnapshotB
 import { FirebaseConstants } from "@/firebase/firebase-constants";
 import {
   firebaseStorageDownloadFile,
+  firebaseStorageGetSnapshotTotals,
   firebaseStorageListDashboardFiles,
 } from "@/firebase/firebase-utils";
 import {
   parseCompareParam,
   parseSnapshotFiles,
+  parseSnapshotPayload,
   resolveComparison,
 } from "@/lib/snapshots";
-import { getCountryTotals, getMetaData } from "@/lib/transformData";
 import { SnapshotComparison } from "@/models/dashboard-data";
 import { GlobalSummary } from "@/models/firestore/global-summary/global-summary";
 
@@ -53,10 +54,15 @@ const HomePage = async ({
     return <div>{t("error.notFound.title")}</div>;
   }
 
-  const globalSummaryData = (await firebaseStorageDownloadFile(
-    selected.file,
-    dashboardDataFolder,
-  )) as GlobalSummary | undefined;
+  let globalSummaryData: GlobalSummary | undefined;
+  try {
+    globalSummaryData = parseSnapshotPayload(
+      await firebaseStorageDownloadFile(selected.file, dashboardDataFolder),
+      selected.date,
+    );
+  } catch (error) {
+    console.error(error);
+  }
 
   if (!globalSummaryData) {
     return <div>{t("error.notFound.title")}</div>;
@@ -68,16 +74,15 @@ const HomePage = async ({
 
   if (resolution.status === "ok") {
     try {
-      const comparisonData = (await firebaseStorageDownloadFile(
+      const totals = await firebaseStorageGetSnapshotTotals(
         resolution.snapshot.file,
-        dashboardDataFolder,
-      )) as GlobalSummary;
+        resolution.snapshot.date,
+      );
       comparison = {
         status: "ok",
-        file: resolution.snapshot.file,
-        date: comparisonData.date ?? resolution.snapshot.date,
-        target: resolution.target,
-        countries: getCountryTotals(getMetaData(comparisonData)),
+        date: totals.date,
+        requestedDay: resolution.requestedDay,
+        countries: totals.countries,
       };
     } catch (error) {
       console.error(error);
