@@ -1,7 +1,6 @@
-import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
-import { cn } from "@/lib/utilities";
+import { InfoHint } from "@/components/dashboard/infoHint";
 import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
 
 /**
@@ -21,15 +20,9 @@ const NegativeValuesHint = ({
   if (!categories.includes("electricity")) return null;
 
   return (
-    <p
-      className={cn(
-        "flex items-start gap-2 text-sm text-muted-foreground",
-        className,
-      )}
-    >
-      <Info className="mt-0.5 h-4 w-4 shrink-0" />
+    <InfoHint className={className}>
       {t("dashboard.hints.negativeValues")}
-    </p>
+    </InfoHint>
   );
 };
 

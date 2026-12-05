@@ -18,18 +18,22 @@ export interface ChangeReference {
  * both snapshots. Renders nothing without a comparison.
  *
  * @param props.compact - Only the absolute change, for table rows.
+ * @param props.showPercent - Whether to add the relative change (default),
+ *   e.g. not for small counts.
  */
 const ChangeSince = ({
   current,
   previous,
   reference,
   compact = false,
+  showPercent = true,
   className,
 }: {
   current: number;
   previous: number | undefined;
   reference: ChangeReference | undefined;
   compact?: boolean;
+  showPercent?: boolean;
   className?: string;
 }): ReactNode => {
   const t = useTranslations();
@@ -40,7 +44,7 @@ const ChangeSince = ({
   const delta = current - previous;
   const absolute = format.number(delta, { signDisplay: "exceptZero" });
   const percent =
-    previous > 0
+    showPercent && previous > 0
       ? format.number(delta / previous, {
           style: "percent",
           maximumFractionDigits: 1,

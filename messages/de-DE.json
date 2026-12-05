@@ -148,10 +148,12 @@
       "reportSnippets": {
         "accountsCreated": "Für {countries} wurden {userCount} Konten erstellt.",
         "genderDistribution": "Von diesen Nutzern identifizieren sich {femaleCount} als weiblich, {maleCount} als männlich, {nonBinaryCount} als nicht-binär und {otherCount} als andere Geschlechter.",
-        "totalConsumptions": "Insgesamt haben diese Benutzer {totalConsumptions} Verbräuche erstellt.",
+        "totalConsumptions": "Insgesamt sind für diese Konten {totalConsumptions} Verbräuche erfasst.",
         "consumptionBreakdown": "{transportationCount} beziehen sich auf Transport, {electricityCount} auf Elektrizität und {heatingCount} auf Heizen.",
         "totalEmissions": "Dies entspricht insgesamt {totalEmissions}{unit} Emissionen oder {totalEnergy} kWh verbrauchter Energie.",
-        "emissionsByCategory": "{transportationEmissions}{unit} stammen aus dem Verkehr ({transportationEnergy} kWh), {electricityEmissions}{unit} aus der Elektrizität ({electricityEnergy} kWh) und {heatingEmissions}{unit} vom Heizen ({heatingEnergy} kWh)."
+        "emissionsByCategory": "{transportationEmissions}{unit} stammen aus dem Verkehr ({transportationEnergy} kWh), {electricityEmissions}{unit} aus der Elektrizität ({electricityEnergy} kWh) und {heatingEmissions}{unit} vom Heizen ({heatingEnergy} kWh).",
+        "consumptionOrigin": "Von allen Verbräuchen wurden {manualCount} von den Nutzern selbst eingetragen oder bearbeitet, {recurringCount} automatisch aus wiederkehrenden Verbräuchen und {pvInvestmentCount} aus PV-Investitionen erzeugt.",
+        "activity": "In den 28 Tagen vor diesem Snapshot ist für {activeLast28Days, plural, one {# Konto} other {# Konten}} mindestens ein selbst eingetragener oder bearbeiteter Verbrauch erfasst ({activePrevious28Days, number} in den 28 Tagen davor), und {withActiveRecurringRule, plural, one {# Konto hat} other {# Konten haben}} eine aktive Regel für wiederkehrende Einträge."
       },
       "title": "Bericht",
       "allCountries": "alle Länder"
@@ -201,6 +203,25 @@
     },
     "hints": {
       "negativeValues": "Negative Werte sind Gutschriften aus Solarstrom (eigene Photovoltaikanlage oder PV-Investition)."
+    },
+    "activity": {
+      "title": "Aktivität",
+      "activeLast28Days": "aktive Konten in den letzten 28 Tagen",
+      "previous28Days": "{change} gegenüber den 28 Tagen davor ({count, number})",
+      "withActiveRecurringRule": "Konten mit aktiver Regel für wiederkehrende Einträge",
+      "hint": "Aktiv heißt: Für das Konto ist in den 28 Tagen vor diesem Snapshot mindestens ein selbst eingetragener oder bearbeiteter Eintrag erfasst. Automatisch wiederholte Einträge zählen nicht.",
+      "notAvailable": "Aktivitätsdaten gibt es für Snapshots ab dem {date}.",
+      "incomplete": "Die Aktivitätsdaten sind für diese Auswahl unvollständig."
+    },
+    "origin": {
+      "title": "Nach Herkunft",
+      "manual": "Selbst eingetragen oder bearbeitet",
+      "recurring": "Automatisch wiederholt",
+      "pvInvestment": "PV-Investition",
+      "perAccount": "Verbräuche pro Konto: {total} (davon selbst eingetragen oder bearbeitet: {manual})",
+      "hint": "Automatisch wiederholte Einträge erzeugt die App jeden Tag aus den wiederkehrenden Verbräuchen, die Nutzer eingerichtet haben. Bearbeitet jemand einen solchen Eintrag, zählt er als selbst eingetragen oder bearbeitet.",
+      "notAvailable": "Die Aufteilung nach Herkunft gibt es für Snapshots ab dem {date}.",
+      "incomplete": "Die Herkunftsdaten sind für diese Auswahl unvollständig."
     }
   },
   "error": {

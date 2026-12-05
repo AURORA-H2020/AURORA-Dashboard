@@ -98,6 +98,27 @@ const AutoReport = ({
           heatingEnergy: n(data.consumptions.heating.energyExpended),
           unit,
         })}
+        {data.byOrigin && (
+          <>
+            {" "}
+            {t("dashboard.autoReport.reportSnippets.consumptionOrigin", {
+              manualCount: n(data.byOrigin.manual),
+              recurringCount: n(data.byOrigin.recurring),
+              pvInvestmentCount: n(data.byOrigin.pvInvestment),
+            })}
+          </>
+        )}
+        {data.activity && (
+          <>
+            {" "}
+            {/* Numbers, not strings, for the plural forms */}
+            {t("dashboard.autoReport.reportSnippets.activity", {
+              activeLast28Days: data.activity.activeLast28Days,
+              activePrevious28Days: data.activity.activePrevious28Days,
+              withActiveRecurringRule: data.activity.withActiveRecurringRule,
+            })}
+          </>
+        )}
       </Text>
     );
   };

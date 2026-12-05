@@ -106,7 +106,8 @@ export const firebaseStorageGetSnapshotTotals = unstable_cache(
     if (!data) throw new Error(`Invalid snapshot: ${fileName}`);
     return { date: data.date, countries: getCountryTotals(getMetaData(data)) };
   },
-  ["firebaseStorageGetSnapshotTotals"],
+  // Bump the key when CountryTotals changes, so no stale shape is served
+  ["firebaseStorageGetSnapshotTotals", "v2"],
   { revalidate: 86400 },
 );
 
