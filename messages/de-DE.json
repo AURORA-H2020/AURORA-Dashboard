@@ -111,7 +111,8 @@
       "allCountries": "Alle Länder ({count})",
       "countriesSelected": "{count, plural, one {# Land} other {# Länder}}",
       "searchCountries": "Länder suchen",
-      "noCountryFound": "Kein passendes Land"
+      "noCountryFound": "Kein passendes Land",
+      "countries": "Länder"
     },
     "card": {
       "userCount": "Gesamtzahl der Nutzer",
@@ -122,7 +123,8 @@
       "title": "Verbräuche über Zeit: Durchschnitt pro Nutzer",
       "description": "Monatlicher Durchschnitt pro Nutzer mit erfassten Verbräuchen in diesem Monat.",
       "totalOnly": "Nur Gesamt",
-      "totalAndCountries": "{count, plural, one {Gesamt und # Land} other {Gesamt und # Länder}}"
+      "totalAndCountries": "{count, plural, one {Gesamt und # Land} other {Gesamt und # Länder}}",
+      "linesLabel": "Angezeigte Linien"
     },
     "energylabels": {
       "title": "Energieabzeichen",
@@ -179,7 +181,8 @@
       "nearestUsed": "Für den gewählten Tag gibt es keinen Snapshot, daher wird der nächstgelegene ({date}) verwendet.",
       "noEarlierSnapshot": "Es gibt keinen früheren Snapshot zum Vergleichen.",
       "sameSnapshot": "Der nächstgelegene Snapshot zum gewählten Tag ist der bereits angezeigte. Wählen Sie ein anderes Datum zum Vergleichen.",
-      "unavailable": "Der Snapshot zum Vergleichen konnte nicht geladen werden."
+      "unavailable": "Der Snapshot zum Vergleichen konnte nicht geladen werden.",
+      "groupLabel": "Vergleichen mit"
     },
     "change": {
       "since": "seit {date}",

@@ -111,7 +111,8 @@
       "allCountries": "Todos os países ({count})",
       "countriesSelected": "{count, plural, one {# país} other {# países}}",
       "searchCountries": "Pesquisar países",
-      "noCountryFound": "Nenhum país corresponde"
+      "noCountryFound": "Nenhum país corresponde",
+      "countries": "Países"
     },
     "card": {
       "userCount": "Número total de utilizadores da App",
@@ -122,7 +123,8 @@
       "title": "Linha do tempo de Consumo: Média por utilizador",
       "description": "Média mensal por utilizador com consumos registados nesse mês.",
       "totalOnly": "Apenas o total",
-      "totalAndCountries": "{count, plural, one {Total e # país} other {Total e # países}}"
+      "totalAndCountries": "{count, plural, one {Total e # país} other {Total e # países}}",
+      "linesLabel": "Linhas apresentadas"
     },
     "energylabels": {
       "title": "Etiquetas Energéticas",
@@ -179,7 +181,8 @@
       "nearestUsed": "Não existe um momento para o dia escolhido, por isso é usado o mais próximo ({date}).",
       "noEarlierSnapshot": "Não existe um momento anterior para comparar.",
       "sameSnapshot": "O momento mais próximo do dia escolhido é o que já está a ser apresentado. Escolha outra data para comparar.",
-      "unavailable": "Não foi possível carregar o momento para comparar."
+      "unavailable": "Não foi possível carregar o momento para comparar.",
+      "groupLabel": "Comparar com"
     },
     "change": {
       "since": "desde {date}",

@@ -111,7 +111,8 @@
       "allCountries": "Alle lande ({count})",
       "countriesSelected": "{count, plural, one {# land} other {# lande}}",
       "searchCountries": "Søg efter lande",
-      "noCountryFound": "Intet land matcher"
+      "noCountryFound": "Intet land matcher",
+      "countries": "Lande"
     },
     "card": {
       "userCount": "Samlet antal brugere af appen",
@@ -122,7 +123,8 @@
       "title": "Tidslinje for forbrug: Gennemsnit pr. bruger",
       "description": "Månedligt gennemsnit pr. bruger med registreret forbrug i den pågældende måned.",
       "totalOnly": "Kun i alt",
-      "totalAndCountries": "{count, plural, one {I alt og # land} other {I alt og # lande}}"
+      "totalAndCountries": "{count, plural, one {I alt og # land} other {I alt og # lande}}",
+      "linesLabel": "Linjer, der vises"
     },
     "energylabels": {
       "title": "Energimærker",
@@ -179,7 +181,8 @@
       "nearestUsed": "Der findes ikke et billede for den valgte dag, så det nærmeste ({date}) bruges.",
       "noEarlierSnapshot": "Der findes ikke et tidligere billede at sammenligne med.",
       "sameSnapshot": "Det nærmeste billede til den valgte dag er det, der allerede vises. Vælg en anden dato for at sammenligne.",
-      "unavailable": "Billedet til sammenligning kunne ikke indlæses."
+      "unavailable": "Billedet til sammenligning kunne ikke indlæses.",
+      "groupLabel": "Sammenlign med"
     },
     "change": {
       "since": "siden {date}",

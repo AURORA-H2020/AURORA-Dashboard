@@ -111,7 +111,8 @@
       "allCountries": "Vse države ({count})",
       "countriesSelected": "{count, plural, one {# država} two {# državi} few {# države} other {# držav}}",
       "searchCountries": "Išči države",
-      "noCountryFound": "Nobena država se ne ujema"
+      "noCountryFound": "Nobena država se ne ujema",
+      "countries": "Države"
     },
     "card": {
       "userCount": "Skupno število uporabnikov aplikacije",
@@ -122,7 +123,8 @@
       "title": "Časovni okvir porabe: Povprečje na uporabnika",
       "description": "Mesečno povprečje na uporabnika z zabeleženo porabo v tem mesecu.",
       "totalOnly": "Samo skupaj",
-      "totalAndCountries": "{count, plural, one {Skupaj in # država} two {Skupaj in # državi} few {Skupaj in # države} other {Skupaj in # držav}}"
+      "totalAndCountries": "{count, plural, one {Skupaj in # država} two {Skupaj in # državi} few {Skupaj in # države} other {Skupaj in # držav}}",
+      "linesLabel": "Prikazane črte"
     },
     "energylabels": {
       "title": "Energijske oznake",
@@ -179,7 +181,8 @@
       "nearestUsed": "Za izbrani dan ni posnetka, zato je uporabljen najbližji ({date}).",
       "noEarlierSnapshot": "Za primerjavo ni nobenega prejšnjega posnetka.",
       "sameSnapshot": "Najbližji posnetek izbranemu dnevu je že prikazani posnetek. Za primerjavo izberi drug datum.",
-      "unavailable": "Posnetka za primerjavo ni bilo mogoče naložiti."
+      "unavailable": "Posnetka za primerjavo ni bilo mogoče naložiti.",
+      "groupLabel": "Primerjaj z"
     },
     "change": {
       "since": "od {date}",

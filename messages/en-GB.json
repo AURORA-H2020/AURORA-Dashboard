@@ -111,7 +111,8 @@
       "allCountries": "All countries ({count})",
       "countriesSelected": "{count, plural, one {# country} other {# countries}}",
       "searchCountries": "Search countries",
-      "noCountryFound": "No matching country"
+      "noCountryFound": "No matching country",
+      "countries": "Countries"
     },
     "card": {
       "userCount": "Total Number of App Users",
@@ -122,7 +123,8 @@
       "title": "Consumption Timeline: Average per User",
       "description": "Monthly average per user with consumptions recorded in that month.",
       "totalOnly": "Total only",
-      "totalAndCountries": "{count, plural, one {Total and # country} other {Total and # countries}}"
+      "totalAndCountries": "{count, plural, one {Total and # country} other {Total and # countries}}",
+      "linesLabel": "Lines to show"
     },
     "energylabels": {
       "title": "Energy Labels",
@@ -179,7 +181,8 @@
       "nearestUsed": "There is no snapshot for the chosen day, so the nearest one ({date}) is used.",
       "noEarlierSnapshot": "There is no earlier snapshot to compare with.",
       "sameSnapshot": "The nearest snapshot to the chosen day is the one already shown. Choose another date to compare.",
-      "unavailable": "The snapshot to compare with could not be loaded."
+      "unavailable": "The snapshot to compare with could not be loaded.",
+      "groupLabel": "Compare with"
     },
     "change": {
       "since": "since {date}",
