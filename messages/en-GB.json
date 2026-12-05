@@ -207,7 +207,7 @@
     "activity": {
       "title": "Activity",
       "activeLast28Days": "active accounts in the last 28 days",
-      "previous28Days": "Previous 28 days: {count, number} ({change})",
+      "previous28Days": "{change} compared with the previous 28 days ({count, number})",
       "withActiveRecurringRule": "Accounts with an active recurring entry rule",
       "hint": "Active means the account has at least one self-entered or edited entry recorded in the 28 days before this snapshot. Automatic recurring entries do not count.",
       "notAvailable": "Activity data is available for snapshots from {date}.",

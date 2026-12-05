@@ -207,7 +207,7 @@
     "activity": {
       "title": "Aktivnost",
       "activeLast28Days": "aktivni profili v zadnjih 28 dneh",
-      "previous28Days": "Prejšnjih 28 dni: {count, number} ({change})",
+      "previous28Days": "{change} v primerjavi s prejšnjimi 28 dnevi ({count, number})",
       "withActiveRecurringRule": "Profili z aktivnim pravilom za ponavljajočo porabo",
       "hint": "Aktiven pomeni, da ima profil v 28 dneh pred tem posnetkom zabeležen vsaj en vnos, ki ga je uporabnik vnesel ali uredil sam. Samodejno ponovljeni vnosi se ne štejejo.",
       "notAvailable": "Podatki o aktivnosti so na voljo za posnetke od {date}.",

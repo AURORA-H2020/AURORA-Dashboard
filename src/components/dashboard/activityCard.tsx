@@ -83,9 +83,11 @@ const ActivityCard = ({
           <span className="block text-muted-foreground">
             {t("dashboard.activity.previous28Days", {
               count: current.activePrevious28Days,
-              change: format.number(windowChange, {
-                signDisplay: "exceptZero",
-              }),
+              // Always signed, "±0" when both windows are equal
+              change:
+                windowChange === 0
+                  ? `±${format.number(0)}`
+                  : format.number(windowChange, { signDisplay: "always" }),
             })}
           </span>
         </>

@@ -207,7 +207,7 @@
     "activity": {
       "title": "Atividade",
       "activeLast28Days": "contas ativas nos últimos 28 dias",
-      "previous28Days": "28 dias anteriores: {count, number} ({change})",
+      "previous28Days": "{change} em relação aos 28 dias anteriores ({count, number})",
       "withActiveRecurringRule": "Contas com uma regra de consumo recorrente ativa",
       "hint": "Ativa significa que a conta tem pelo menos uma entrada introduzida ou editada pelo utilizador registada nos 28 dias anteriores a este momento. As entradas recorrentes automáticas não contam.",
       "notAvailable": "Os dados de atividade estão disponíveis a partir de {date}.",
