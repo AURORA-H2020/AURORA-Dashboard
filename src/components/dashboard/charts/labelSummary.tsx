@@ -49,6 +49,8 @@ const LabelSummary = ({
   const t = useTranslations();
   const format = useFormatter();
   const { rowLabel } = useCountryLabel();
+  // With several categories the bars count labels, not users
+  const countsLabels = categories.length > 1;
 
   const years = getYearsInSummary(globalSummaryData);
   // Default: the snapshot's (Berlin) year, or the latest year with data.
@@ -132,6 +134,13 @@ const LabelSummary = ({
           />
         </div>
       </div>
+      {countsLabels && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          {calculationMode === "absolute"
+            ? t("dashboard.energylabels.axisLabels")
+            : t("dashboard.energylabels.axisShares")}
+        </p>
+      )}
       <CategoryBarChart
         className="mt-4"
         style={{ height: `${data.length * 40 + 80}px` }}
@@ -142,21 +151,23 @@ const LabelSummary = ({
         colors={labelMappings.map((label) => label.color)}
         valueFormatter={
           calculationMode === "absolute"
-            ? (value) => format.number(value, { maximumFractionDigits: 1 })
+            ? (value) => format.number(value)
             : valueFormatterPercentage
+        }
+        tooltipValueFormatter={
+          countsLabels
+            ? (value) =>
+                calculationMode === "absolute"
+                  ? t("dashboard.energylabels.tooltipLabels", { count: value })
+                  : t("dashboard.energylabels.tooltipShare", {
+                      percent: valueFormatterPercentage(value),
+                    })
+            : undefined
         }
         stacked
         relative={calculationMode === "relative"}
         layout="vertical"
       />
-      {categories.length > 1 && (
-        <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" />
-          {t("dashboard.energylabels.allCategoriesHint", {
-            count: categories.length,
-          })}
-        </p>
-      )}
     </>
   );
 };

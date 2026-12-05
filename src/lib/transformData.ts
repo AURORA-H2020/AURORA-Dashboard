@@ -304,12 +304,11 @@ export function getTimelineData(
 /**
  * Counts the energy labels of the given countries in one year.
  *
- * Each user has one yearly label per category. The snapshot only has counts
- * per category, not which labels belong to the same user, so with several
- * categories each user's label in each category counts 1 / (number of
- * selected categories). That way every user adds up to one in total (less if
- * some of their labels are unknown, as unknown labels are not shown). With a
- * single category the counts are whole users, as before.
+ * Each user has one yearly label per category. With one category the count
+ * is the number of users with each label. With several categories the counts
+ * are added up, so they are numbers of labels (one per user and category),
+ * not users: the snapshot does not say which labels belong to the same user.
+ * The chart says so.
  */
 export function getLabelCounts(
   globalSummaryData: GlobalSummary | undefined,
@@ -346,11 +345,6 @@ export function getLabelCounts(
         }
       }
     }
-  }
-
-  const weight = categories.length > 1 ? 1 / categories.length : 1;
-  for (const { label } of labelMappings) {
-    counts[label] *= weight;
   }
 
   return counts;

@@ -129,7 +129,10 @@
     "energylabels": {
       "title": "Energimærker",
       "description": "AURORA-projektet har designet et sæt mærker, som giver borgerne en klar forståelse af deres nuværende energiprofil. Et separat sæt mærker er tildelt for energiforbrug og CO2 udledning.",
-      "allCategoriesHint": "Med alle kategorier tælles hver bruger én gang: deres mærke i hver af de {count} kategorier tæller som 1/{count}. Ukendte mærker vises ikke."
+      "axisLabels": "Antal mærker (ét pr. bruger og kategori)",
+      "axisShares": "Andel af mærker (ét pr. bruger og kategori)",
+      "tooltipLabels": "{count, plural, one {# mærke} other {# mærker}}",
+      "tooltipShare": "{percent} af mærkerne"
     },
     "genderDistribution": {
       "title": "Kønsfordeling"

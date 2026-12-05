@@ -129,7 +129,10 @@
     "energylabels": {
       "title": "Etiquetas Energéticas",
       "description": "O projeto AURORA concebeu um conjunto de etiquetas que dão aos cidadãos uma ideia clara do seu perfil energético atual. É atribuído um conjunto separado de etiquetas para o consumo de energia e para as emissões de carbono.",
-      "allCategoriesHint": "Com todas as categorias, cada utilizador conta uma vez: a sua etiqueta em cada uma das {count} categorias conta como 1/{count}. As etiquetas desconhecidas não são apresentadas."
+      "axisLabels": "Número de etiquetas (uma por utilizador e categoria)",
+      "axisShares": "Percentagem de etiquetas (uma por utilizador e categoria)",
+      "tooltipLabels": "{count, plural, one {# etiqueta} other {# etiquetas}}",
+      "tooltipShare": "{percent} das etiquetas"
     },
     "genderDistribution": {
       "title": "Distribuição por Género"

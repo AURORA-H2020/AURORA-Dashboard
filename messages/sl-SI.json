@@ -129,7 +129,10 @@
     "energylabels": {
       "title": "Energijske oznake",
       "description": "V okviru projekta AURORA je bil oblikovan niz oznak, ki občanom omogočajo jasno razumevanje njihovega trenutnega energetskega profila. Za porabo energije in emisije ogljika sta dodeljena ločena sklopa oznak.",
-      "allCategoriesHint": "Pri vseh kategorijah je vsak uporabnik štet enkrat: njegova oznaka v vsaki od {count} kategorij šteje kot 1/{count}. Neznane oznake niso prikazane."
+      "axisLabels": "Število oznak (ena na uporabnika in kategorijo)",
+      "axisShares": "Delež oznak (ena na uporabnika in kategorijo)",
+      "tooltipLabels": "{count, plural, one {# oznaka} two {# oznaki} few {# oznake} other {# oznak}}",
+      "tooltipShare": "{percent} oznak"
     },
     "genderDistribution": {
       "title": "Porazdelitev po spolu"

@@ -129,7 +129,10 @@
     "energylabels": {
       "title": "Energy Labels",
       "description": "The AURORA project has designed a set of labels, which give citizens a clear understanding of their current energy profile. A separate set of labels is assigned for Energy Consumption and Carbon Emissions.",
-      "allCategoriesHint": "With all categories, each user is counted once: their label in each of the {count} categories counts as 1/{count}. Unknown labels are not shown."
+      "axisLabels": "Number of labels (one per user and category)",
+      "axisShares": "Share of labels (one per user and category)",
+      "tooltipLabels": "{count, plural, one {# label} other {# labels}}",
+      "tooltipShare": "{percent} of labels"
     },
     "genderDistribution": {
       "title": "Gender Distribution"

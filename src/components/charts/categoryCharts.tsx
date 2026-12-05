@@ -68,6 +68,8 @@ const EmptyChart = ({ className }: { className?: string }): ReactNode => {
  * @param props.layout - "horizontal" for vertical bars, "vertical" for horizontal bars.
  * @param props.stacked - Whether to stack the categories.
  * @param props.relative - Whether to stack the categories to 100%.
+ * @param props.tooltipValueFormatter - Formats values in the tooltip, if it
+ *   should differ from the axis (e.g. "5 labels" instead of "5").
  */
 const CategoryBarChart = ({
   data,
@@ -75,6 +77,7 @@ const CategoryBarChart = ({
   categories,
   colors,
   valueFormatter = defaultValueFormatter,
+  tooltipValueFormatter,
   layout = "horizontal",
   stacked = false,
   relative = false,
@@ -88,6 +91,7 @@ const CategoryBarChart = ({
   categories: string[];
   colors: string[];
   valueFormatter?: ValueFormatter;
+  tooltipValueFormatter?: ValueFormatter;
   layout?: "horizontal" | "vertical";
   stacked?: boolean;
   relative?: boolean;
@@ -142,7 +146,9 @@ const CategoryBarChart = ({
         <ChartTooltip
           content={
             <ChartTooltipContent
-              formatter={(value) => valueFormatter(Number(value))}
+              formatter={(value) =>
+                (tooltipValueFormatter ?? valueFormatter)(Number(value))
+              }
             />
           }
         />

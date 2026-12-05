@@ -285,7 +285,7 @@ check("countries parameter", () => {
 
 // --- Energy labels --------------------------------------------------------
 
-check("energy labels: each user counted once with all categories", () => {
+check("energy labels: whole labels, one per user and category", () => {
   const labels = (counts) =>
     Object.entries(counts).map(([label, n]) => ({
       label,
@@ -306,7 +306,9 @@ check("energy labels: each user counted once with all categories", () => {
               },
               {
                 category: "electricity",
-                temporal: [{ year: "2026", categoryLabels: labels({ B: 2 }) }],
+                temporal: [
+                  { year: "2026", categoryLabels: labels({ A: 1, B: 1 }) },
+                ],
               },
               {
                 category: "heating",
@@ -320,19 +322,20 @@ check("energy labels: each user counted once with all categories", () => {
       },
     ],
   };
+  // All categories: labels are added up (2 users, 4 known labels)
   const all = td.getLabelCounts(summary, ["x"], "carbon", categories, "2026");
-  assert.ok(Math.abs(all.A - 2 / 3) < 1e-9);
-  assert.ok(Math.abs(all.B - 2 / 3) < 1e-9);
-  const total = Object.values(all).reduce((a, b) => a + b, 0);
-  assert.ok(total <= 2 + 1e-9, "never more than the 2 users");
+  assert.equal(all.A, 3);
+  assert.equal(all.B, 1);
+  // One category: number of users, unchanged
   const one = td.getLabelCounts(
     summary,
     ["x"],
     "carbon",
-    ["transportation"],
+    ["electricity"],
     "2026",
   );
-  assert.equal(one.A, 2);
+  assert.equal(one.A, 1);
+  assert.equal(one.B, 1);
 });
 
 // --- Real snapshots (optional) --------------------------------------------
