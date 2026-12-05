@@ -105,10 +105,13 @@
   "dashboard": {
     "filter": {
       "allCategories": "Todas las categorías",
-      "selectCountries": "Seleccionar países",
       "invalidData": "Ningún dato coincide con los filtros seleccionados.",
       "absolute": "Absoluta",
-      "relative": "Relativa"
+      "relative": "Relativa",
+      "allCountries": "Todos los países ({count})",
+      "countriesSelected": "{count, plural, one {# país} other {# países}}",
+      "searchCountries": "Buscar países",
+      "noCountryFound": "Ningún país coincide"
     },
     "card": {
       "userCount": "Número total de usuarios de la aplicación",
@@ -116,7 +119,10 @@
       "invalidDateRange": "Por favor, seleccione un intervalo de fechas válido"
     },
     "consumptionTimeline": {
-      "title": "Cronología de consumo: Media por usuario"
+      "title": "Cronología de consumo: Media por usuario",
+      "description": "Media mensual por usuario con consumos registrados en ese mes.",
+      "totalOnly": "Solo el total",
+      "totalAndCountries": "{count, plural, one {Total y # país} other {Total y # países}}"
     },
     "energylabels": {
       "title": "Etiquetas energéticas",
@@ -141,12 +147,14 @@
         "totalEmissions": "Esto equivale a un total de {totalEmissions}{unit} emisiones o {totalEnergy} kWh de energía utilizada.",
         "emissionsByCategory": "Las {transportationEmissions}{unit} proceden del transporte ({transportationEnergy} kWh), las {electricityEmissions}{unit} proceden de la electricidad ({electricityEnergy} kWh) y las {heatingEmissions}{unit} proceden de la calefacción ({heatingEnergy} kWh)."
       },
-      "title": "Informe"
+      "title": "Informe",
+      "allCountries": "todos los países"
     },
     "snapshots": {
-      "lastUpdated": "Los datos mostrados se actualizaron por última vez el",
-      "selectSnapshot": "Seleccionar otra imagen",
-      "downloadSnapshot": "Descargar esta imagen"
+      "downloadSnapshot": "Descargar esta imagen",
+      "dataAsOf": "Datos a {date}",
+      "nearestHint": "Si no hay ninguna imagen del día elegido, se muestra la más cercana.",
+      "showLatest": "Mostrar la imagen más reciente"
     },
     "pv": {
       "howToInvest": "¿Cómo invertir?",
@@ -161,6 +169,31 @@
       "unsupportedRegionMessage": "Esta función no está disponible en su región.",
       "solarPowerProduction": "Producción de energía solar",
       "lifetimeProduction": "Producción para toda la vida"
+    },
+    "compare": {
+      "trigger": "Comparado con {date}",
+      "triggerNone": "Sin comparación",
+      "daysEarlier": "{days} días antes",
+      "projectEnd": "Fin del proyecto ({date})",
+      "chooseDate": "Elegir una fecha",
+      "nearestUsed": "No hay ninguna imagen del día elegido, así que se usa la más cercana ({date}).",
+      "noEarlierSnapshot": "No hay ninguna imagen anterior con la que comparar.",
+      "sameSnapshot": "La imagen más cercana al día elegido es la que ya se muestra. Elija otra fecha para comparar.",
+      "unavailable": "No se ha podido cargar la imagen con la que comparar."
+    },
+    "change": {
+      "since": "desde el {date}",
+      "comparedWithLater": "en comparación con la imagen posterior del {date}"
+    },
+    "usersByCountry": {
+      "title": "Usuarios de la aplicación por país"
+    },
+    "smallerCountries": {
+      "label": "Países más pequeños",
+      "note": "«Países más pequeños» agrupa los {count} países con menos de {threshold} usuarios de la aplicación cada uno: {countries}. Elija un país en el filtro de países para ver sus propios valores. No es lo mismo que «Otros en la UE», que cuenta a los usuarios que eligieron esa opción en la aplicación."
+    },
+    "hints": {
+      "negativeValues": "Los valores negativos son créditos de energía solar (paneles solares propios o una inversión solar)."
     }
   },
   "error": {

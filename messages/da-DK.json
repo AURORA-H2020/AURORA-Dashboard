@@ -105,10 +105,13 @@
   "dashboard": {
     "filter": {
       "allCategories": "Alle kategorier",
-      "selectCountries": "Vælg lande",
       "invalidData": "Ingen data matcher de valgte filtre.",
       "absolute": "Total",
-      "relative": "Relativ"
+      "relative": "Relativ",
+      "allCountries": "Alle lande ({count})",
+      "countriesSelected": "{count, plural, one {# land} other {# lande}}",
+      "searchCountries": "Søg efter lande",
+      "noCountryFound": "Intet land matcher"
     },
     "card": {
       "userCount": "Samlet antal brugere af appen",
@@ -116,7 +119,10 @@
       "invalidDateRange": "Vælg venligst et gyldigt datointerval"
     },
     "consumptionTimeline": {
-      "title": "Tidslinje for forbrug: Gennemsnit pr. bruger"
+      "title": "Tidslinje for forbrug: Gennemsnit pr. bruger",
+      "description": "Månedligt gennemsnit pr. bruger med registreret forbrug i den pågældende måned.",
+      "totalOnly": "Kun i alt",
+      "totalAndCountries": "{count, plural, one {I alt og # land} other {I alt og # lande}}"
     },
     "energylabels": {
       "title": "Energimærker",
@@ -141,12 +147,14 @@
         "totalEmissions": "Det svarer til i alt {totalEmissions}{unit} CO2 udledninger eller {totalEnergy} kWh energi.",
         "emissionsByCategory": "{transportationEmissions}{unit} er fra transport ({transportationEnergy} kWh), {electricityEmissions}{unit} fra elektricitet ({electricityEnergy} kWh), og {heatingEmissions}{unit} fra opvarmning ({heatingEnergy} kWh)."
       },
-      "title": "Rapport"
+      "title": "Rapport",
+      "allCountries": "alle lande"
     },
     "snapshots": {
-      "lastUpdated": "De viste data blev sidst opdateret",
-      "selectSnapshot": "Vælg et andet billede",
-      "downloadSnapshot": "Download dette billede"
+      "downloadSnapshot": "Download dette billede",
+      "dataAsOf": "Data pr. {date}",
+      "nearestHint": "Hvis der ikke findes et billede for den valgte dag, vises det nærmeste.",
+      "showLatest": "Vis seneste billede"
     },
     "pv": {
       "howToInvest": "Hvordan investerer man?",
@@ -161,6 +169,31 @@
       "unsupportedRegionMessage": "Denne funktion er i øjeblikket ikke understøttet i din region.",
       "solarPowerProduction": "Fremstillet af solcelleanlæg",
       "lifetimeProduction": "Totale produktion"
+    },
+    "compare": {
+      "trigger": "Sammenlignet med {date}",
+      "triggerNone": "Ingen sammenligning",
+      "daysEarlier": "{days} dage tidligere",
+      "projectEnd": "Projektets afslutning ({date})",
+      "chooseDate": "Vælg en dato",
+      "nearestUsed": "Der findes ikke et billede for den valgte dag, så det nærmeste ({date}) bruges.",
+      "noEarlierSnapshot": "Der findes ikke et tidligere billede at sammenligne med.",
+      "sameSnapshot": "Det nærmeste billede til den valgte dag er det, der allerede vises. Vælg en anden dato for at sammenligne.",
+      "unavailable": "Billedet til sammenligning kunne ikke indlæses."
+    },
+    "change": {
+      "since": "siden {date}",
+      "comparedWithLater": "sammenlignet med det senere billede fra {date}"
+    },
+    "usersByCountry": {
+      "title": "Brugere af appen pr. land"
+    },
+    "smallerCountries": {
+      "label": "Mindre lande",
+      "note": "“Mindre lande” samler de {count} lande med færre end {threshold} brugere af appen hver: {countries}. Vælg et land i landefilteret for at se dets egne værdier. Det er ikke det samme som “Andre lande i EU”, som tæller brugere, der har valgt denne mulighed i appen."
+    },
+    "hints": {
+      "negativeValues": "Negative værdier er fradrag for solenergi (egne solceller eller en solcelleinvestering)."
     }
   },
   "error": {

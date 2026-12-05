@@ -105,10 +105,13 @@
   "dashboard": {
     "filter": {
       "allCategories": "Vse kategorije",
-      "selectCountries": "Izberi države",
       "invalidData": "Izbranim filtrom ne ustrezajo nobeni podatki.",
       "absolute": "Absolutno",
-      "relative": "Relativno"
+      "relative": "Relativno",
+      "allCountries": "Vse države ({count})",
+      "countriesSelected": "{count, plural, one {# država} two {# državi} few {# države} other {# držav}}",
+      "searchCountries": "Išči države",
+      "noCountryFound": "Nobena država se ne ujema"
     },
     "card": {
       "userCount": "Skupno število uporabnikov aplikacije",
@@ -116,7 +119,10 @@
       "invalidDateRange": "Izberi veljavno datumsko območje"
     },
     "consumptionTimeline": {
-      "title": "Časovni okvir porabe: Povprečje na uporabnika"
+      "title": "Časovni okvir porabe: Povprečje na uporabnika",
+      "description": "Mesečno povprečje na uporabnika z zabeleženo porabo v tem mesecu.",
+      "totalOnly": "Samo skupaj",
+      "totalAndCountries": "{count, plural, one {Skupaj in # država} two {Skupaj in # državi} few {Skupaj in # države} other {Skupaj in # držav}}"
     },
     "energylabels": {
       "title": "Energijske oznake",
@@ -141,12 +147,14 @@
         "totalEmissions": "To pomeni skupno {totalEmissions}{unit} emisij ali {totalEnergy} kWh porabljene energije.",
         "emissionsByCategory": "{transportationEmissions}{unit} so emisije prometa ({transportationEnergy} kWh), {electricityEmissions}{unit} električne energije ({electricityEnergy} kWh) in {heatingEmissions}{unit} ogrevanja ({heatingEnergy} kWh)."
       },
-      "title": "Poročilo"
+      "title": "Poročilo",
+      "allCountries": "vse države"
     },
     "snapshots": {
-      "lastUpdated": "Prikazani podatki so bili nazadnje posodobljeni",
-      "selectSnapshot": "Izberi drug posnetek",
-      "downloadSnapshot": "Prenesi ta posnetek"
+      "downloadSnapshot": "Prenesi ta posnetek",
+      "dataAsOf": "Podatki na dan {date}",
+      "nearestHint": "Če za izbrani dan ni posnetka, se prikaže najbližji.",
+      "showLatest": "Prikaži najnovejši posnetek"
     },
     "pv": {
       "howToInvest": "Kako investirati?",
@@ -161,6 +169,31 @@
       "unsupportedRegionMessage": "Ta funkcija trenutno ni podprta v tvoji regiji.",
       "solarPowerProduction": "Proizvodnja sončne energije",
       "lifetimeProduction": "Proizvodnja v življenjski dobi"
+    },
+    "compare": {
+      "trigger": "V primerjavi z {date}",
+      "triggerNone": "Brez primerjave",
+      "daysEarlier": "{days} dni prej",
+      "projectEnd": "Konec projekta ({date})",
+      "chooseDate": "Izberi datum",
+      "nearestUsed": "Za izbrani dan ni posnetka, zato je uporabljen najbližji ({date}).",
+      "noEarlierSnapshot": "Za primerjavo ni nobenega prejšnjega posnetka.",
+      "sameSnapshot": "Najbližji posnetek izbranemu dnevu je že prikazani posnetek. Za primerjavo izberi drug datum.",
+      "unavailable": "Posnetka za primerjavo ni bilo mogoče naložiti."
+    },
+    "change": {
+      "since": "od {date}",
+      "comparedWithLater": "v primerjavi s poznejšim posnetkom z dne {date}"
+    },
+    "usersByCountry": {
+      "title": "Uporabniki aplikacije po državah"
+    },
+    "smallerCountries": {
+      "label": "Manjše države",
+      "note": "»Manjše države« združuje {count} držav z manj kot {threshold} uporabniki aplikacije na državo: {countries}. Za prikaz lastnih vrednosti izberi državo v filtru držav. To ni isto kot »Ostali v EU«, kjer so šteti uporabniki, ki so v aplikaciji izbrali to možnost."
+    },
+    "hints": {
+      "negativeValues": "Negativne vrednosti so dobropisi iz sončne energije (lastni sončni paneli ali naložba v sončno elektrarno)."
     }
   },
   "error": {
