@@ -1,56 +1,56 @@
-import { Strong } from "@radix-ui/themes";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode } from "react";
-import { Alert, AlertTitle } from "@/components/ui/alert";
-import { categories } from "@/lib/constants/consumption-constants";
-import { getConsumptionAttributes } from "@/lib/utilities";
-import { MetaData } from "@/models/dashboard-data";
+import {
+  ChangeReference,
+  ChangeSince,
+} from "@/components/dashboard/changeSince";
+import { consumptionMapping } from "@/lib/constants/consumption-constants";
+import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
 
 /**
- * Renders a summary of consumption card data based on the provided metaData.
- *
- * @param {{ metaData: MetaData | undefined }} - Object containing metaData
- * @return {ReactNode} - The rendered consumption card summary
+ * Lists the number of consumptions per category, largest first, each with
+ * its change since the comparison snapshot.
  */
 const ConsumptionCardSummary = ({
-  metaData,
+  current,
+  previous,
+  reference,
 }: {
-  metaData: MetaData | undefined;
+  current: Record<ConsumptionCategory, number>;
+  previous: Record<ConsumptionCategory, number> | undefined;
+  reference: ChangeReference | undefined;
 }): ReactNode => {
   const t = useTranslations();
   const format = useFormatter();
 
-  const dataSet = categories.map((category) => {
-    const count = metaData?.reduce(
-      (count, country) => count + country.consumptions[category]?.count,
-      0,
-    );
-    return { category: category, count: count };
-  });
+  const rows = [...consumptionMapping].sort(
+    (a, b) => current[b.category] - current[a.category],
+  );
 
   return (
-    <>
-      {dataSet.map((data) => {
-        const consumptionAttributes = getConsumptionAttributes(data.category);
-
-        return (
-          <Alert
-            key={data.category}
-            className={`my-2 bg-[${consumptionAttributes?.colorPrimary}] bg-opacity-20 border-[${consumptionAttributes?.colorPrimary}] text-[${consumptionAttributes?.colorPrimary}]`}
-          >
-            {consumptionAttributes?.icon ? (
-              <consumptionAttributes.icon
-                color={consumptionAttributes?.colorPrimary}
-              />
-            ) : null}
-            <AlertTitle>
-              {t(consumptionAttributes?.label ?? "")}:{" "}
-              <Strong>{format.number(data.count ?? 0)}</Strong>
-            </AlertTitle>
-          </Alert>
-        );
-      })}
-    </>
+    <ul className="divide-y border-t">
+      {rows.map(({ category, icon: Icon, label, colorPrimary }) => (
+        <li
+          key={category}
+          className="flex items-center gap-3 py-2 text-sm first:pt-3 last:pb-0"
+        >
+          <Icon className="h-4 w-4 shrink-0" color={colorPrimary} />
+          <span className="flex-1">{t(label)}</span>
+          <span className="font-medium tabular-nums">
+            {format.number(current[category])}
+          </span>
+          {reference && (
+            <ChangeSince
+              compact
+              className="w-20 text-right"
+              current={current[category]}
+              previous={previous?.[category]}
+              reference={reference}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
   );
 };
 

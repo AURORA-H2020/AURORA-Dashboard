@@ -105,10 +105,14 @@
   "dashboard": {
     "filter": {
       "allCategories": "Alle Kategorien",
-      "selectCountries": "Länder auswählen",
       "invalidData": "Keine Daten entsprechen den ausgewählten Filtern.",
       "absolute": "Absolut",
-      "relative": "Relativ"
+      "relative": "Relativ",
+      "allCountries": "Alle Länder ({count})",
+      "countriesSelected": "{count, plural, one {# Land} other {# Länder}}",
+      "searchCountries": "Länder suchen",
+      "noCountryFound": "Kein passendes Land",
+      "countries": "Länder"
     },
     "card": {
       "userCount": "Gesamtzahl der Nutzer",
@@ -116,11 +120,19 @@
       "invalidDateRange": "Bitte wählen Sie einen gültigen Datumsbereich"
     },
     "consumptionTimeline": {
-      "title": "Verbräuche über Zeit: Durchschnitt pro Nutzer"
+      "title": "Verbräuche über Zeit: Durchschnitt pro Nutzer",
+      "description": "Monatlicher Durchschnitt pro Nutzer mit erfassten Verbräuchen in diesem Monat.",
+      "totalOnly": "Nur Gesamt",
+      "totalAndCountries": "{count, plural, one {Gesamt und # Land} other {Gesamt und # Länder}}",
+      "linesLabel": "Angezeigte Linien"
     },
     "energylabels": {
       "title": "Energieabzeichen",
-      "description": "Im Rahmen des AURORA-Projekts wurde eine Reihe von Abzeichen entwickelt, die den Bürgern ein klares Verständnis ihres aktuellen Energieprofils vermitteln. Für den Energieverbrauch und die Kohlenstoffemissionen wird ein separater Satz von Abzeichen vergeben."
+      "description": "Im Rahmen des AURORA-Projekts wurde eine Reihe von Abzeichen entwickelt, die den Bürgern ein klares Verständnis ihres aktuellen Energieprofils vermitteln. Für den Energieverbrauch und die Kohlenstoffemissionen wird ein separater Satz von Abzeichen vergeben.",
+      "axisLabels": "Anzahl der Abzeichen (eines pro Nutzer und Kategorie)",
+      "axisShares": "Anteil der Abzeichen (eines pro Nutzer und Kategorie)",
+      "tooltipLabels": "{count, plural, one {# Abzeichen} other {# Abzeichen}}",
+      "tooltipShare": "{percent} der Abzeichen"
     },
     "genderDistribution": {
       "title": "Geschlechterverteilung"
@@ -141,12 +153,14 @@
         "totalEmissions": "Dies entspricht insgesamt {totalEmissions}{unit} Emissionen oder {totalEnergy} kWh verbrauchter Energie.",
         "emissionsByCategory": "{transportationEmissions}{unit} stammen aus dem Verkehr ({transportationEnergy} kWh), {electricityEmissions}{unit} aus der Elektrizität ({electricityEnergy} kWh) und {heatingEmissions}{unit} vom Heizen ({heatingEnergy} kWh)."
       },
-      "title": "Bericht"
+      "title": "Bericht",
+      "allCountries": "alle Länder"
     },
     "snapshots": {
-      "lastUpdated": "Die angezeigten Daten wurden zuletzt aktualisiert am",
-      "selectSnapshot": "Anderen Snapshot wählen",
-      "downloadSnapshot": "Diesen Snapshot herunterladen"
+      "downloadSnapshot": "Diesen Snapshot herunterladen",
+      "dataAsOf": "Datenstand {date}",
+      "nearestHint": "Gibt es für den gewählten Tag keinen Snapshot, wird der nächstgelegene angezeigt.",
+      "showLatest": "Neuesten Snapshot anzeigen"
     },
     "pv": {
       "howToInvest": "Wie kann ich investieren?",
@@ -161,6 +175,32 @@
       "unsupportedRegionMessage": "Diese Funktion wird derzeit in Ihrer Region nicht unterstützt.",
       "solarPowerProduction": "Solarenergieproduktion",
       "lifetimeProduction": "Gesamtproduktion"
+    },
+    "compare": {
+      "trigger": "Verglichen mit {date}",
+      "triggerNone": "Kein Vergleich",
+      "daysEarlier": "{days} Tage früher",
+      "projectEnd": "Projektende ({date})",
+      "chooseDate": "Datum wählen",
+      "nearestUsed": "Für den gewählten Tag gibt es keinen Snapshot, daher wird der nächstgelegene ({date}) verwendet.",
+      "noEarlierSnapshot": "Es gibt keinen früheren Snapshot zum Vergleichen.",
+      "sameSnapshot": "Der nächstgelegene Snapshot zum gewählten Tag ist der bereits angezeigte. Wählen Sie ein anderes Datum zum Vergleichen.",
+      "unavailable": "Der Snapshot zum Vergleichen konnte nicht geladen werden.",
+      "groupLabel": "Vergleichen mit"
+    },
+    "change": {
+      "since": "seit {date}",
+      "comparedWithLater": "im Vergleich zum späteren Snapshot vom {date}"
+    },
+    "usersByCountry": {
+      "title": "Nutzer nach Land"
+    },
+    "remainingCountries": {
+      "label": "Übrige Länder ({count})",
+      "note": "„Übrige Länder“ fasst die {count} Länder mit jeweils weniger als {threshold} Nutzern zusammen: {countries}. Wählen Sie ein Land im Filter, um seine eigenen Werte zu sehen. Das ist nicht dasselbe wie „Andere in der EU“: Dort werden Nutzer gezählt, die diese Option in der App gewählt haben."
+    },
+    "hints": {
+      "negativeValues": "Negative Werte sind Gutschriften aus Solarstrom (eigene Photovoltaikanlage oder PV-Investition)."
     }
   },
   "error": {

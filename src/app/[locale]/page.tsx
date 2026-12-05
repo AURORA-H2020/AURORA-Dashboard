@@ -2,12 +2,20 @@ import { Heading, Text } from "@radix-ui/themes";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ReactNode } from "react";
 import { Dashboard } from "@/components/dashboard/dashboard";
-import { SelectDashboardSource } from "@/components/dashboard/selectDashboardSource";
+import { DownloadSnapshotButton } from "@/components/dashboard/downloadSnapshotButton";
 import { FirebaseConstants } from "@/firebase/firebase-constants";
 import {
   firebaseStorageDownloadFile,
+  firebaseStorageGetSnapshotTotals,
   firebaseStorageListDashboardFiles,
 } from "@/firebase/firebase-utils";
+import {
+  parseCompareParam,
+  parseSnapshotFiles,
+  parseSnapshotPayload,
+  resolveComparison,
+} from "@/lib/snapshots";
+import { SnapshotComparison } from "@/models/dashboard-data";
 import { GlobalSummary } from "@/models/firestore/global-summary/global-summary";
 
 type Props = {
@@ -18,62 +26,93 @@ type Props = {
 // Revalidate the page every 12 hours
 export const revalidate = 43200;
 
+const dashboardDataFolder =
+  FirebaseConstants.buckets.auroraDashboard.folders.dashboardData.name;
+
 /**
- * Asynchronous function that represents the Home component.
- *
- * @return {Promise<ReactNode>} The JSX element representing the Home component.
+ * Loads the selected snapshot (`?file=`, newest by default) and the totals of
+ * the comparison snapshot (`?compare=`, 28 days earlier by default).
  */
 const HomePage = async ({
   params,
   searchParams,
 }: Props): Promise<ReactNode> => {
   const { locale } = await params;
-  const { file } = await searchParams;
+  const { file, compare } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations();
 
-  let globalSummaryData: GlobalSummary | undefined;
-  let fileList: string[] | undefined;
+  const snapshots = parseSnapshotFiles(
+    (await firebaseStorageListDashboardFiles(dashboardDataFolder)) ?? [],
+  );
+  const requestedFile = Array.isArray(file) ? file[0] : file;
+  const selected = requestedFile
+    ? snapshots.find((snapshot) => snapshot.file === requestedFile)
+    : snapshots[snapshots.length - 1];
 
-  fileList =
-    (await firebaseStorageListDashboardFiles(
-      FirebaseConstants.buckets.auroraDashboard.folders.dashboardData.name,
-    )) || [];
-
-  const currentFile: string = file?.toString() || fileList[fileList.length - 1];
-
-  if (fileList.includes(currentFile)) {
-    globalSummaryData = (await firebaseStorageDownloadFile(
-      currentFile,
-      FirebaseConstants.buckets.auroraDashboard.folders.dashboardData.name ||
-        "",
-    )) as GlobalSummary;
-  }
-
-  if (globalSummaryData && fileList) {
-    return (
-      <div>
-        <Heading as="h1" className="mb-8">
-          {t("dashboard.main.title")}
-        </Heading>
-
-        <Dashboard globalSummaryData={globalSummaryData} />
-
-        <SelectDashboardSource
-          files={fileList}
-          currentFileDate={globalSummaryData?.date}
-          globalSummaryData={globalSummaryData}
-        />
-        <div className="w-full text-center">
-          <Text className="text-sm italic text-muted-foreground">
-            {t("dashboard.main.description")}
-          </Text>
-        </div>
-      </div>
-    );
-  } else {
+  if (!selected) {
     return <div>{t("error.notFound.title")}</div>;
   }
+
+  let globalSummaryData: GlobalSummary | undefined;
+  try {
+    globalSummaryData = parseSnapshotPayload(
+      await firebaseStorageDownloadFile(selected.file, dashboardDataFolder),
+      selected.date,
+    );
+  } catch (error) {
+    console.error(error);
+  }
+
+  if (!globalSummaryData) {
+    return <div>{t("error.notFound.title")}</div>;
+  }
+
+  const compareSelection = parseCompareParam(compare);
+  const resolution = resolveComparison(snapshots, selected, compareSelection);
+  let comparison: SnapshotComparison;
+
+  if (resolution.status === "ok") {
+    try {
+      const totals = await firebaseStorageGetSnapshotTotals(
+        resolution.snapshot.file,
+        resolution.snapshot.date,
+      );
+      comparison = {
+        status: "ok",
+        date: totals.date,
+        requestedDay: resolution.requestedDay,
+        countries: totals.countries,
+      };
+    } catch (error) {
+      console.error(error);
+      comparison = { status: "unavailable" };
+    }
+  } else {
+    comparison = { status: resolution.status };
+  }
+
+  return (
+    <div>
+      <Heading as="h1" className="mb-6">
+        {t("dashboard.main.title")}
+      </Heading>
+
+      <Dashboard
+        globalSummaryData={globalSummaryData}
+        snapshots={snapshots}
+        compareSelection={compareSelection}
+        comparison={comparison}
+      />
+
+      <div className="mt-6 flex flex-col items-center gap-3 text-center">
+        <DownloadSnapshotButton globalSummaryData={globalSummaryData} />
+        <Text className="text-sm italic text-muted-foreground">
+          {t("dashboard.main.description")}
+        </Text>
+      </div>
+    </div>
+  );
 };
 
 export default HomePage;
