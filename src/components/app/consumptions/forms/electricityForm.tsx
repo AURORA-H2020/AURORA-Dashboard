@@ -49,7 +49,7 @@ const ElectricityForm = ({
   const { user } = useAuthContext();
   const { userData, userCountryData } = useFirebaseData();
 
-  const initialFormData: DefaultValues<Consumption> = {
+  const initialFormData: DefaultValues<z.input<typeof formSchema>> = {
     value: consumption?.value || undefined,
     category: "electricity",
     electricity: {
@@ -68,7 +68,11 @@ const ElectricityForm = ({
     createdAt: consumption?.createdAt || Timestamp.now(),
   };
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<
+    z.input<typeof formSchema>,
+    unknown,
+    z.output<typeof formSchema>
+  >({
     resolver: zodResolver(formSchema),
     defaultValues: initialFormData,
   });

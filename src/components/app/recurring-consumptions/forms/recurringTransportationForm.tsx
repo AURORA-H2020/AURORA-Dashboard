@@ -68,7 +68,7 @@ const RecurringTransportationForm = ({
     userData?.settings?.unitSystem ?? "metric",
   )?.unit;
 
-  const initialFormData: DefaultValues<RecurringConsumption> = {
+  const initialFormData: DefaultValues<z.input<typeof formSchema>> = {
     createdAt: recurringConsumption?.createdAt || Timestamp.now(),
     isEnabled: recurringConsumption?.isEnabled ?? true,
     frequency: {
@@ -112,7 +112,11 @@ const RecurringTransportationForm = ({
     description: recurringConsumption?.description || "",
   };
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<
+    z.input<typeof formSchema>,
+    unknown,
+    z.output<typeof formSchema>
+  >({
     resolver: zodResolver(formSchema),
     defaultValues: initialFormData,
   });

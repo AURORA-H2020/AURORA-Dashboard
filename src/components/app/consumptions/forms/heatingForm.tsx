@@ -58,7 +58,7 @@ const HeatingForm = ({
     firebaseUnit: "km" | "L" | "kg" | "kWh";
   }>();
 
-  const initialFormData: DefaultValues<Consumption> = {
+  const initialFormData: DefaultValues<z.input<typeof formSchema>> = {
     value:
       (consumption &&
         convertUnit(
@@ -86,7 +86,11 @@ const HeatingForm = ({
     createdAt: consumption?.createdAt || Timestamp.now(),
   };
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<
+    z.input<typeof formSchema>,
+    unknown,
+    z.output<typeof formSchema>
+  >({
     resolver: zodResolver(formSchema),
     defaultValues: initialFormData,
   });
@@ -97,7 +101,8 @@ const HeatingForm = ({
   useEffect(() => {
     setValueUnit(
       getConsumptionUnit(
-        form.getValues(),
+        // not validated yet, getConsumptionUnit only reads category and fuel
+        form.getValues() as Consumption,
         userData?.settings?.unitSystem ?? "metric",
       ),
     );
