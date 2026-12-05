@@ -105,10 +105,14 @@
   "dashboard": {
     "filter": {
       "allCategories": "Vse kategorije",
-      "selectCountries": "Izberi države",
       "invalidData": "Izbranim filtrom ne ustrezajo nobeni podatki.",
       "absolute": "Absolutno",
-      "relative": "Relativno"
+      "relative": "Relativno",
+      "allCountries": "Vse države ({count})",
+      "countriesSelected": "{count, plural, one {# država} two {# državi} few {# države} other {# držav}}",
+      "searchCountries": "Išči države",
+      "noCountryFound": "Nobena država se ne ujema",
+      "countries": "Države"
     },
     "card": {
       "userCount": "Skupno število uporabnikov aplikacije",
@@ -116,11 +120,19 @@
       "invalidDateRange": "Izberi veljavno datumsko območje"
     },
     "consumptionTimeline": {
-      "title": "Časovni okvir porabe: Povprečje na uporabnika"
+      "title": "Časovni okvir porabe: Povprečje na uporabnika",
+      "description": "Mesečno povprečje na uporabnika z zabeleženo porabo v tem mesecu.",
+      "totalOnly": "Samo skupaj",
+      "totalAndCountries": "{count, plural, one {Skupaj in # država} two {Skupaj in # državi} few {Skupaj in # države} other {Skupaj in # držav}}",
+      "linesLabel": "Prikazane črte"
     },
     "energylabels": {
       "title": "Energijske oznake",
-      "description": "V okviru projekta AURORA je bil oblikovan niz oznak, ki občanom omogočajo jasno razumevanje njihovega trenutnega energetskega profila. Za porabo energije in emisije ogljika sta dodeljena ločena sklopa oznak."
+      "description": "V okviru projekta AURORA je bil oblikovan niz oznak, ki občanom omogočajo jasno razumevanje njihovega trenutnega energetskega profila. Za porabo energije in emisije ogljika sta dodeljena ločena sklopa oznak.",
+      "axisLabels": "Število oznak (ena na uporabnika in kategorijo)",
+      "axisShares": "Delež oznak (ena na uporabnika in kategorijo)",
+      "tooltipLabels": "{count, plural, one {# oznaka} two {# oznaki} few {# oznake} other {# oznak}}",
+      "tooltipShare": "{percent} oznak"
     },
     "genderDistribution": {
       "title": "Porazdelitev po spolu"
@@ -136,17 +148,21 @@
       "reportSnippets": {
         "accountsCreated": "Za {countries} je bilo ustvarjenih {userCount} profilov.",
         "genderDistribution": "Od teh uporabnikov se jih {femaleCount} opredeljuje kot ženska, {maleCount} kot moški, {nonBinaryCount} kot nebinarni in {otherCount} kot drugo.",
-        "totalConsumptions": "Ti uporabniki so skupaj ustvarili {totalConsumptions} porabe.",
+        "totalConsumptions": "Za te profile je skupaj zabeleženih {totalConsumptions} porab.",
         "consumptionBreakdown": "{transportationCount} jih je povezanih s prevozom, {electricityCount} z električno energijo in {heatingCount} z ogrevanjem.",
         "totalEmissions": "To pomeni skupno {totalEmissions}{unit} emisij ali {totalEnergy} kWh porabljene energije.",
-        "emissionsByCategory": "{transportationEmissions}{unit} so emisije prometa ({transportationEnergy} kWh), {electricityEmissions}{unit} električne energije ({electricityEnergy} kWh) in {heatingEmissions}{unit} ogrevanja ({heatingEnergy} kWh)."
+        "emissionsByCategory": "{transportationEmissions}{unit} so emisije prometa ({transportationEnergy} kWh), {electricityEmissions}{unit} električne energije ({electricityEnergy} kWh) in {heatingEmissions}{unit} ogrevanja ({heatingEnergy} kWh).",
+        "consumptionOrigin": "Od vseh porab so jih uporabniki {manualCount} vnesli ali uredili sami, {recurringCount} je bilo ustvarjenih samodejno iz ponavljajočih porab in {pvInvestmentCount} iz naložb v sončne elektrarne.",
+        "activity": "Število profilov z vsaj eno porabo, ki jo je uporabnik vnesel ali uredil sam in je zabeležena v 28 dneh pred tem posnetkom: {activeLast28Days, number} ({activePrevious28Days, number} v 28 dneh pred tem); število profilov z aktivnim pravilom za ponavljajočo porabo: {withActiveRecurringRule, number}."
       },
-      "title": "Poročilo"
+      "title": "Poročilo",
+      "allCountries": "vse države"
     },
     "snapshots": {
-      "lastUpdated": "Prikazani podatki so bili nazadnje posodobljeni",
-      "selectSnapshot": "Izberi drug posnetek",
-      "downloadSnapshot": "Prenesi ta posnetek"
+      "downloadSnapshot": "Prenesi ta posnetek",
+      "dataAsOf": "Podatki na dan {date}",
+      "nearestHint": "Če za izbrani dan ni posnetka, se prikaže najbližji.",
+      "showLatest": "Prikaži najnovejši posnetek"
     },
     "pv": {
       "howToInvest": "Kako investirati?",
@@ -161,6 +177,51 @@
       "unsupportedRegionMessage": "Ta funkcija trenutno ni podprta v tvoji regiji.",
       "solarPowerProduction": "Proizvodnja sončne energije",
       "lifetimeProduction": "Proizvodnja v življenjski dobi"
+    },
+    "compare": {
+      "trigger": "V primerjavi z {date}",
+      "triggerNone": "Brez primerjave",
+      "daysEarlier": "{days} dni prej",
+      "projectEnd": "Konec projekta ({date})",
+      "chooseDate": "Izberi datum",
+      "nearestUsed": "Za izbrani dan ni posnetka, zato je uporabljen najbližji ({date}).",
+      "noEarlierSnapshot": "Za primerjavo ni nobenega prejšnjega posnetka.",
+      "sameSnapshot": "Najbližji posnetek izbranemu dnevu je že prikazani posnetek. Za primerjavo izberi drug datum.",
+      "unavailable": "Posnetka za primerjavo ni bilo mogoče naložiti.",
+      "groupLabel": "Primerjaj z"
+    },
+    "change": {
+      "since": "od {date}",
+      "comparedWithLater": "v primerjavi s poznejšim posnetkom z dne {date}"
+    },
+    "usersByCountry": {
+      "title": "Uporabniki aplikacije po državah"
+    },
+    "remainingCountries": {
+      "label": "Preostale države ({count})",
+      "note": "»Preostale države« združuje {count, plural, one {# državo} two {# državi} few {# države} other {# držav}} z manj kot {threshold} uporabniki aplikacije na državo: {countries}. Za prikaz lastnih vrednosti izberi državo v filtru. To ni isto kot »Ostali v EU«, kjer so šteti uporabniki, ki so v aplikaciji izbrali to možnost."
+    },
+    "hints": {
+      "negativeValues": "Negativne vrednosti so dobropisi iz sončne energije (lastni sončni paneli ali naložba v sončno elektrarno)."
+    },
+    "activity": {
+      "title": "Aktivnost",
+      "activeLast28Days": "aktivni profili v zadnjih 28 dneh",
+      "previous28Days": "{change} v primerjavi s prejšnjimi 28 dnevi ({count, number})",
+      "withActiveRecurringRule": "Profili z aktivnim pravilom za ponavljajočo porabo",
+      "hint": "Aktiven pomeni, da ima profil v 28 dneh pred tem posnetkom zabeležen vsaj en vnos, ki ga je uporabnik vnesel ali uredil sam. Samodejno ponovljeni vnosi se ne štejejo.",
+      "notAvailable": "Podatki o aktivnosti so na voljo za posnetke od {date}.",
+      "incomplete": "Podatki o aktivnosti za ta izbor niso popolni."
+    },
+    "origin": {
+      "title": "Po izvoru",
+      "manual": "Vnesel ali uredil uporabnik",
+      "recurring": "Samodejno ponovljeno",
+      "pvInvestment": "Naložba v sončno elektrarno",
+      "perAccount": "Porabe na profil: {total} (od tega vnesel ali uredil uporabnik: {manual})",
+      "hint": "Samodejno ponovljene vnose aplikacija vsak dan ustvari iz ponavljajočih porab, ki so jih nastavili uporabniki. Če uporabnik tak vnos uredi, se šteje kot vnesel ali uredil uporabnik.",
+      "notAvailable": "Razdelitev po izvoru je na voljo za posnetke od {date}.",
+      "incomplete": "Podatki o izvoru za ta izbor niso popolni."
     }
   },
   "error": {
@@ -512,7 +573,18 @@
     "energy": "Energija",
     "sinceStart": "Od začetka",
     "power": "Moč",
-    "view": "pogled"
+    "view": "pogled",
+    "validation": {
+      "required": "Obvezno",
+      "invalid": "Vnesi veljavno vrednost",
+      "number": "Vnesi številko",
+      "option": "Izberi možnost",
+      "email": "Vnesi veljaven e-poštni naslov",
+      "tooSmallNumber": "Mora biti vsaj {minimum}",
+      "tooBigNumber": "Ne sme biti več kot {maximum}",
+      "tooSmallString": "Mora imeti vsaj {minimum} znakov",
+      "tooBigString": "Ne sme imeti več kot {maximum} znakov"
+    }
   },
   "country": {
     "allSelectedCountries": "Vse izbrane države",

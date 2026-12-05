@@ -1,60 +1,48 @@
-import { useTranslations } from "next-intl";
-import { ReactElement } from "react";
-import { CategoryPieChart } from "@/components/charts/categoryCharts";
-import { chartColours } from "@/lib/constants/common-constants";
+import { useFormatter, useTranslations } from "next-intl";
+import { ReactNode } from "react";
+import { BarList } from "@/components/charts/categoryCharts";
+import { getConsumptionAttributes } from "@/lib/utilities";
 import { MetaData } from "@/models/dashboard-data";
 import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
 
 /**
- * Generates a summary of consumption by category for a given set of countries.
- *
- * @param {Object} props - The props object containing the required parameters.
- * @param {MetaData | undefined} props.metaData - The metadata for the consumption data.
- * @param {string[]} props.countries - The list of countries to filter the data by.
- * @param {ConsumptionCategory} props.category - The category of consumption to summarize.
- * @return {ReactElement} - The JSX element representing the consumption card summary category.
+ * Lists the consumptions of one category by source (e.g. car, bus), largest
+ * first, leaving out sources without consumptions.
  */
 const ConsumptionCardSummaryCategory = ({
   metaData,
   category,
 }: {
-  metaData: MetaData | undefined;
+  metaData: MetaData;
   category: ConsumptionCategory;
-}): ReactElement => {
+}): ReactNode => {
   const t = useTranslations();
+  const format = useFormatter();
 
-  const dataSet: {
-    source: string;
-    sourceName: string;
-    count: number;
-  }[] = [];
-
-  metaData?.forEach((country) => {
-    if (!country.consumptions[category]) {
-      return;
+  const counts = new Map<string, number>();
+  for (const country of metaData) {
+    for (const source of country.consumptions[category]?.sources ?? []) {
+      counts.set(
+        source.source,
+        (counts.get(source.source) ?? 0) + source.count,
+      );
     }
-    country.consumptions[category].sources.forEach((source) => {
-      let thisSource = dataSet.find((e) => e.source === source.source);
-      if (!thisSource) {
-        dataSet.push({
-          source: source.source,
-          sourceName: t(`category.sources.${source.source}`),
-          count: 0,
-        });
-        thisSource = dataSet.find((e) => e.source === source.source);
-      }
+  }
 
-      thisSource!.count = (thisSource?.count || 0) + source.count;
-    });
-  });
+  const color = getConsumptionAttributes(category)?.colorPrimary;
+  const data = Array.from(counts)
+    .filter(([, count]) => count > 0)
+    .map(([source, count]) => ({
+      name: t(`category.sources.${source}`),
+      value: count,
+      color,
+    }));
 
   return (
-    <CategoryPieChart
-      className="mt-6"
-      data={dataSet}
-      category="count"
-      index="sourceName"
-      colors={chartColours}
+    <BarList
+      className="border-t pt-3"
+      data={data}
+      valueFormatter={(value) => format.number(value)}
     />
   );
 };

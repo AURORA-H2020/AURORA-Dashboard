@@ -1,138 +1,81 @@
-import { Flex, Heading } from "@radix-ui/themes";
+import { Heading } from "@radix-ui/themes";
 import { useTranslations } from "next-intl";
-import { ReactNode, useEffect, useState } from "react";
-import { PlaceholderCard } from "@/components/app/common/placeholderCard";
+import { ReactNode, useMemo, useState } from "react";
 import { CategoryBarChart } from "@/components/charts/categoryCharts";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  countriesMapping,
-  genderMappings,
-} from "@/lib/constants/common-constants";
+import { CalculationModeSelect } from "@/components/dashboard/calculationModeSelect";
+import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
+import { genderMappings } from "@/lib/constants/common-constants";
+import { sortRowsByValue } from "@/lib/countryRows";
+import { getMetaDataSummary } from "@/lib/transformData";
 import {
   valueFormatterAbsolute,
   valueFormatterPercentage,
 } from "@/lib/utilities";
-import { CalculationMode, MetaData } from "@/models/dashboard-data";
+import { CalculationMode, CountryRow, MetaData } from "@/models/dashboard-data";
 
 /**
- * Generate the GenderCardCountry component.
- *
- * @param {Object} props - The props object.
- * @param {MetaData | undefined} props.metaData - The metadata object, which may be undefined.
- * @param {string[]} props.countries - The list of countries.
- * @param {string} props.title - The title of the component.
- * @return {ReactNode} The rendered component.
+ * Gender distribution per country as stacked bars, sorted by the number of
+ * users who stated a gender. Countries without any are left out.
  */
-
-interface ExtendedDemographic {
-  country: string;
-  [key: string]: string;
-}
-
 const GenderByCountryChart = ({
   metaData,
+  rows,
   title,
 }: {
-  metaData: MetaData | undefined;
+  metaData: MetaData;
+  rows: CountryRow[];
   title: string;
 }): ReactNode => {
   const t = useTranslations();
-
-  const [genderData, setGenderData] = useState<
-    ExtendedDemographic[] | undefined
-  >();
+  const { rowLabel } = useCountryLabel();
 
   const [calculationMode, setCalculationMode] =
     useState<CalculationMode>("absolute");
 
-  useEffect(() => {
-    const updatedData = metaData?.map((country) => {
-      // Calculate the total count of all genders if percentages are needed
-      let total = 0;
-      if (calculationMode === "relative") {
-        total =
-          country.genders.male +
-          country.genders.female +
-          country.genders.nonBinary +
-          country.genders.other;
-      }
-
-      // Function to calculate the output based on the boolean flag
-      const calculateOutput = (count) => {
-        if (calculationMode === "relative") {
-          return total !== 0 ? count / total : 0;
-        }
-        return count;
-      };
-
-      const countryName =
-        countriesMapping.find((e) => e.ID === country.countryID)?.name ||
-        country.countryID;
-
+  const data = useMemo(() => {
+    const rowData = rows.map((row) => {
+      const { genders } = getMetaDataSummary(
+        metaData.filter((country) =>
+          row.countryIDs.includes(country.countryID),
+        ),
+      );
+      const total = genderMappings.reduce(
+        (sum, gender) => sum + genders[gender.key],
+        0,
+      );
+      const values = Object.fromEntries(
+        genderMappings.map((gender) => [
+          t(gender.label),
+          calculationMode === "relative"
+            ? genders[gender.key] / total
+            : genders[gender.key],
+        ]),
+      );
       return {
-        country: t(countryName),
-        key: countryName,
-        [t(genderMappings.find((e) => e.key === "male")?.label ?? "")]:
-          calculateOutput(country.genders.male),
-        [t(genderMappings.find((e) => e.key === "female")?.label ?? "")]:
-          calculateOutput(country.genders.female),
-        [t(genderMappings.find((e) => e.key === "nonBinary")?.label ?? "")]:
-          calculateOutput(country.genders.nonBinary),
-        [t(genderMappings.find((e) => e.key === "other")?.label ?? "")]:
-          calculateOutput(country.genders.other),
+        ...values,
+        country: rowLabel(row),
+        isGroup: row.isGroup,
+        value: total,
       };
     });
 
-    updatedData?.sort((a, b) => a.key.localeCompare(b.key));
-
-    setGenderData(updatedData);
-  }, [metaData, calculationMode, t]);
-
-  if (!genderData || genderData?.length < 1)
-    return (
-      <PlaceholderCard>
-        <p>{t("error.noData")}</p>
-      </PlaceholderCard>
-    );
+    return sortRowsByValue(rowData.filter((row) => row.value > 0));
+  }, [metaData, rows, calculationMode, rowLabel, t]);
 
   return (
     <>
-      <Heading>{title}</Heading>
-
-      <Flex
-        direction={{ initial: "column", xs: "row" }}
-        className="mb-6 mt-6 gap-6"
-      >
-        <Select
+      <Heading as="h2">{title}</Heading>
+      <div className="mb-6 mt-6">
+        <CalculationModeSelect
           value={calculationMode}
-          onValueChange={(value) =>
-            setCalculationMode(value as CalculationMode)
-          }
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Theme" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="absolute">
-              {t("dashboard.filter.absolute")}
-            </SelectItem>
-            <SelectItem value="relative">
-              {t("dashboard.filter.relative")}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </Flex>
+          onChange={setCalculationMode}
+        />
+      </div>
       <CategoryBarChart
         className="mt-4"
-        style={{ height: `${genderData.length * 50 + 80}px` }}
-        yAxisWidth={110}
-        data={genderData ?? []}
+        style={{ height: `${data.length * 40 + 80}px` }}
+        yAxisWidth={120}
+        data={data}
         index="country"
         categories={genderMappings.map((gender) => t(gender.label))}
         colors={genderMappings.map((gender) => gender.color)}

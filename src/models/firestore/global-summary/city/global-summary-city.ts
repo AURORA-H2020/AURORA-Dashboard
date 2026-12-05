@@ -7,7 +7,20 @@ export interface GlobalSummaryCity {
   users: {
     userCount: number; // Total users for the city at that time.
     consumptionsCount: number; // Total consumptions for the city at that time.
-    recurringConsumptionsCount?: number; // Total recurring consumptions for the city at that time.
+    // The next three fields only exist in snapshots from 7 December 2026.
+    // Windows are relative to the export time `date`.
+    /**
+     * Users with at least one consumption without origin marker (self-entered or edited)
+     * whose `createdAt` is in [date - 28 days, date).
+     */
+    activeUsersLast28Days?: number;
+    /**
+     * Users with at least one consumption without origin marker (self-entered or edited)
+     * whose `createdAt` is in [date - 56 days, date - 28 days).
+     */
+    activeUsersPrevious28Days?: number;
+    /** Users with at least one recurring consumption rule where `isEnabled == true`. */
+    usersWithActiveRecurringRule?: number;
     genders: GlobalSummaryDemographicCategory[]; // Array of genders for the city at that time.
   };
 }

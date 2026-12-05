@@ -21,9 +21,7 @@ const userHomeEnergyLabels: UserHomeEnergyLabel[] = homeEnergyLabels.map(
   (label) => label.key,
 );
 
-export const userDataFormSchema = (
-  t: (_arg: string, _val?: any) => string,
-): z.ZodType<User> =>
+export const userDataFormSchema = (t: (_arg: string, _val?: any) => string) =>
   z.object({
     firstName: z.string().max(100, {
       message: t("app.validation.error.maxStringLength", {
@@ -56,7 +54,7 @@ export const userDataFormSchema = (
     settings: z.object({
       unitSystem: z.enum(["metric", "imperial"]),
     }),
-  });
+  }) satisfies z.ZodType<User, unknown>;
 
 export const userChangeEmailSchema = (
   t: (_arg: string, _val?: any) => string,
@@ -89,7 +87,7 @@ export const userChangePasswordSchema = (
 
 export const userPvInvestmentSchema = (
   t: (_arg: string, _val?: any) => string,
-): z.ZodType<UserPvInvestment> =>
+) =>
   z.object({
     investmentPrice: z.number().optional(),
     investmentCapacity: z.number().optional(),
@@ -105,4 +103,4 @@ export const userPvInvestmentSchema = (
     pvPlant: z.string(),
     createdAt: TimestampSchema,
     updatedAt: TimestampSchema,
-  });
+  }) satisfies z.ZodType<UserPvInvestment, unknown>;

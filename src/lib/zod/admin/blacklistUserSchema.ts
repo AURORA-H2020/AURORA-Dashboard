@@ -10,7 +10,7 @@ const blacklistedReasons: BlacklistedReason[] = blacklistedReasonsList.map(
   (reason) => reason.key,
 );
 
-export const blacklistUserFormSchema: z.ZodType<BlacklistedUser> = z.object({
+export const blacklistUserFormSchema = z.object({
   blacklistedReason: z.enum([blacklistedReasons[0], ...blacklistedReasons]),
   blacklistedAt: TimestampSchema,
-});
+}) satisfies z.ZodType<BlacklistedUser, unknown>;

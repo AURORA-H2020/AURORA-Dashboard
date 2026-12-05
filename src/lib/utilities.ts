@@ -3,7 +3,7 @@ import convert from "convert";
 import { useFormatter } from "next-intl";
 import { twMerge } from "tailwind-merge";
 import { z } from "zod";
-import { carbonUnit, countriesMapping } from "@/lib/constants/common-constants";
+import { carbonUnit } from "@/lib/constants/common-constants";
 import {
   consumptionMapping,
   consumptionSources,
@@ -144,48 +144,19 @@ export function getYearsInSummary(
   const yearsSet = new Set<string>();
 
   // Traverse the structure to reach the GlobalSummaryCategoryTemporalYear level
-  globalSummaryData?.countries.forEach((country) => {
-    country.cities.forEach((city) => {
-      city.categories.forEach((category) => {
-        category.temporal.forEach((temporalYear) => {
-          // Add the year to the Set
-          yearsSet.add(temporalYear.year);
-        });
-      });
-    });
-  });
+  // Older or partial snapshots may lack any of these arrays
+  for (const country of globalSummaryData?.countries ?? []) {
+    for (const city of country.cities ?? []) {
+      for (const category of city.categories ?? []) {
+        for (const temporalYear of category.temporal ?? []) {
+          if (temporalYear?.year) yearsSet.add(String(temporalYear.year));
+        }
+      }
+    }
+  }
 
   // Convert the Set to an Array to return the years
   return Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
-}
-
-/**
- * Function to get sorted country labels.
- *
- * @param {string[] | undefined} countryIds - The array of country IDs
- * @return {{ names: string[]; colors: string[]; }} An object with names and colors of the countries
- */
-export function getSortedCountryLabels(countryIds: string[] | undefined) {
-  if (!countryIds) {
-    return { names: [], colors: [] };
-  }
-
-  const countryLabels = countryIds.map((countryID) => ({
-    name:
-      countriesMapping.find((country) => country.ID === countryID)?.name ||
-      countryID,
-    id: countryID,
-    color:
-      countriesMapping.find((country) => country.ID === countryID)?.color ||
-      "#000000",
-  }));
-
-  countryLabels.sort((a, b) => a.name.localeCompare(b.name));
-
-  return {
-    names: countryLabels.map((country) => country.name),
-    colors: countryLabels.map((country) => country.color),
-  };
 }
 
 /**
@@ -377,20 +348,18 @@ export function useConvertUnit(
 }
 
 /**
- * Extracts the base schema from the given Zod schema.
+ * Extracts the base object schema from the given Zod schema.
+ * Refinements are checks on the schema in Zod 4, so only optional wrappers need unwrapping.
  *
- * @param {z.ZodTypeAny} schema - The Zod schema to extract the base schema from.
- * @return {z.ZodObject<any> | null} The base schema if found, otherwise null.
+ * @param {z.ZodType} schema - The Zod schema to extract the base schema from.
+ * @return {z.ZodObject | null} The base schema if found, otherwise null.
  */
-function extractBaseSchema(schema: z.ZodTypeAny): z.ZodObject<any> | null {
+function extractBaseSchema(schema: z.ZodType): z.ZodObject | null {
   if (schema instanceof z.ZodObject) {
     return schema;
   }
   if (schema instanceof z.ZodOptional) {
-    return extractBaseSchema(schema._def.innerType);
-  }
-  if (schema instanceof z.ZodEffects && schema._def.schema) {
-    return extractBaseSchema(schema._def.schema);
+    return extractBaseSchema(schema.unwrap() as z.ZodType);
   }
   return null;
 }
@@ -398,33 +367,27 @@ function extractBaseSchema(schema: z.ZodTypeAny): z.ZodObject<any> | null {
 /**
  * Checks if a field is required in the given schema.
  *
- * @param {z.ZodType<any>} schema - The schema to check against.
+ * @param {z.ZodType} schema - The schema to check against.
  * @param {string} fieldPath - The name of the field to check.
  * @return {boolean} Indicates if the field is required.
  */
-export function isFieldRequired(
-  schema: z.ZodTypeAny,
-  fieldPath: string,
-): boolean {
+export function isFieldRequired(schema: z.ZodType, fieldPath: string): boolean {
   const baseSchema = extractBaseSchema(schema);
   if (!baseSchema) return true;
 
-  const shape = baseSchema._def.shape();
   const keys = fieldPath.split(".");
 
-  let currentField = shape;
+  let currentShape: Readonly<Record<string, z.ZodType>> = baseSchema.shape;
   for (const key of keys) {
-    if (!currentField[key]) {
+    const field = currentShape[key];
+    if (!field) {
       return true;
     }
 
-    if (
-      currentField[key] instanceof z.ZodObject ||
-      currentField[key] instanceof z.ZodEffects
-    ) {
-      currentField = extractBaseSchema(currentField[key])?._def.shape();
+    if (field instanceof z.ZodObject) {
+      currentShape = field.shape;
     } else {
-      return !(currentField[key] instanceof z.ZodOptional);
+      return !(field instanceof z.ZodOptional);
     }
   }
 

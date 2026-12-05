@@ -105,10 +105,14 @@
   "dashboard": {
     "filter": {
       "allCategories": "All categories",
-      "selectCountries": "Select countries",
       "invalidData": "No data matches the selected filters.",
       "absolute": "Absolute",
-      "relative": "Relative"
+      "relative": "Relative",
+      "allCountries": "All countries ({count})",
+      "countriesSelected": "{count, plural, one {# country} other {# countries}}",
+      "searchCountries": "Search countries",
+      "noCountryFound": "No matching country",
+      "countries": "Countries"
     },
     "card": {
       "userCount": "Total Number of App Users",
@@ -116,11 +120,19 @@
       "invalidDateRange": "Please select a valid date range"
     },
     "consumptionTimeline": {
-      "title": "Consumption Timeline: Average per User"
+      "title": "Consumption Timeline: Average per User",
+      "description": "Monthly average per user with consumptions recorded in that month.",
+      "totalOnly": "Total only",
+      "totalAndCountries": "{count, plural, one {Total and # country} other {Total and # countries}}",
+      "linesLabel": "Lines to show"
     },
     "energylabels": {
       "title": "Energy Labels",
-      "description": "The AURORA project has designed a set of labels, which give citizens a clear understanding of their current energy profile. A separate set of labels is assigned for Energy Consumption and Carbon Emissions."
+      "description": "The AURORA project has designed a set of labels, which give citizens a clear understanding of their current energy profile. A separate set of labels is assigned for Energy Consumption and Carbon Emissions.",
+      "axisLabels": "Number of labels (one per user and category)",
+      "axisShares": "Share of labels (one per user and category)",
+      "tooltipLabels": "{count, plural, one {# label} other {# labels}}",
+      "tooltipShare": "{percent} of labels"
     },
     "genderDistribution": {
       "title": "Gender Distribution"
@@ -136,17 +148,21 @@
       "reportSnippets": {
         "accountsCreated": "For {countries} {userCount} accounts have been created.",
         "genderDistribution": "Of those users, {femaleCount} identify as female, {maleCount} as male, {nonBinaryCount} as non-binary, and {otherCount} as other.",
-        "totalConsumptions": "In total, those users have created {totalConsumptions} consumptions.",
+        "totalConsumptions": "In total, {totalConsumptions} consumptions are recorded for those accounts.",
         "consumptionBreakdown": "{transportationCount} are related to transportation, {electricityCount} to electricity, and {heatingCount} to heating.",
         "totalEmissions": "This amounts to a total of {totalEmissions}{unit} emissions or {totalEnergy} kWh of energy used.",
-        "emissionsByCategory": "{transportationEmissions}{unit} are from transportation ({transportationEnergy} kWh), {electricityEmissions}{unit} from electricity ({electricityEnergy} kWh), and {heatingEmissions}{unit} from heating ({heatingEnergy} kWh)."
+        "emissionsByCategory": "{transportationEmissions}{unit} are from transportation ({transportationEnergy} kWh), {electricityEmissions}{unit} from electricity ({electricityEnergy} kWh), and {heatingEmissions}{unit} from heating ({heatingEnergy} kWh).",
+        "consumptionOrigin": "Of all consumptions, {manualCount} were entered or edited by users themselves, {recurringCount} were created automatically from recurring consumptions and {pvInvestmentCount} from solar investments.",
+        "activity": "In the 28 days before this snapshot, {activeLast28Days, plural, one {# account has} other {# accounts have}} at least one self-entered or edited consumption recorded ({activePrevious28Days, number} in the 28 days before that), and {withActiveRecurringRule, plural, one {# account has} other {# accounts have}} an active recurring entry rule."
       },
-      "title": "Report"
+      "title": "Report",
+      "allCountries": "all countries"
     },
     "snapshots": {
-      "lastUpdated": "The data displayed was last updated on",
-      "selectSnapshot": "Select a different snapshot",
-      "downloadSnapshot": "Download this snapshot"
+      "downloadSnapshot": "Download this snapshot",
+      "dataAsOf": "Data as of {date}",
+      "nearestHint": "If there is no snapshot for the chosen day, the nearest one is shown.",
+      "showLatest": "Show latest snapshot"
     },
     "pv": {
       "howToInvest": "How to invest?",
@@ -161,6 +177,51 @@
       "unsupportedRegionMessage": "This feature is currently not supported in your region.",
       "solarPowerProduction": "Solar Power Production",
       "lifetimeProduction": "Lifetime Production"
+    },
+    "compare": {
+      "trigger": "Compared with {date}",
+      "triggerNone": "No comparison",
+      "daysEarlier": "{days} days earlier",
+      "projectEnd": "Project end ({date})",
+      "chooseDate": "Choose a date",
+      "nearestUsed": "There is no snapshot for the chosen day, so the nearest one ({date}) is used.",
+      "noEarlierSnapshot": "There is no earlier snapshot to compare with.",
+      "sameSnapshot": "The nearest snapshot to the chosen day is the one already shown. Choose another date to compare.",
+      "unavailable": "The snapshot to compare with could not be loaded.",
+      "groupLabel": "Compare with"
+    },
+    "change": {
+      "since": "since {date}",
+      "comparedWithLater": "compared with the later snapshot of {date}"
+    },
+    "usersByCountry": {
+      "title": "App Users by Country"
+    },
+    "remainingCountries": {
+      "label": "Remaining countries ({count})",
+      "note": "“Remaining countries” combines the {count} countries with fewer than {threshold} app users each: {countries}. Pick a country in the filter to see its own values. This is not the same as “Others in the EU”, which counts users who chose that option in the app."
+    },
+    "hints": {
+      "negativeValues": "Negative values are credits from solar power (own solar panels or a solar investment)."
+    },
+    "activity": {
+      "title": "Activity",
+      "activeLast28Days": "active accounts in the last 28 days",
+      "previous28Days": "{change} compared with the previous 28 days ({count, number})",
+      "withActiveRecurringRule": "Accounts with an active recurring entry rule",
+      "hint": "Active means the account has at least one self-entered or edited entry recorded in the 28 days before this snapshot. Automatic recurring entries do not count.",
+      "notAvailable": "Activity data is available for snapshots from {date}.",
+      "incomplete": "Activity data is incomplete for this selection."
+    },
+    "origin": {
+      "title": "By origin",
+      "manual": "Self-entered or edited",
+      "recurring": "Automatic recurring",
+      "pvInvestment": "Solar investment",
+      "perAccount": "Consumptions per account: {total} (of which self-entered or edited: {manual})",
+      "hint": "The app creates automatic recurring entries every day from the recurring consumptions that users have set up. If a user edits one, it counts as self-entered or edited.",
+      "notAvailable": "The split by origin is available for snapshots from {date}.",
+      "incomplete": "Origin data is incomplete for this selection."
     }
   },
   "error": {
@@ -512,7 +573,18 @@
     "energy": "Energy",
     "sinceStart": "Since start",
     "power": "Power",
-    "view": "View"
+    "view": "View",
+    "validation": {
+      "required": "Required",
+      "invalid": "Please enter a valid value",
+      "number": "Please enter a number",
+      "option": "Please choose an option",
+      "email": "Please enter a valid email address",
+      "tooSmallNumber": "Must be at least {minimum}",
+      "tooBigNumber": "Must be at most {maximum}",
+      "tooSmallString": "Must be at least {minimum} characters",
+      "tooBigString": "Must be at most {maximum} characters"
+    }
   },
   "country": {
     "allSelectedCountries": "All selected countries",

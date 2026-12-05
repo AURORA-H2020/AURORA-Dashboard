@@ -105,10 +105,14 @@
   "dashboard": {
     "filter": {
       "allCategories": "Alle kategorier",
-      "selectCountries": "Vælg lande",
       "invalidData": "Ingen data matcher de valgte filtre.",
       "absolute": "Total",
-      "relative": "Relativ"
+      "relative": "Relativ",
+      "allCountries": "Alle lande ({count})",
+      "countriesSelected": "{count, plural, one {# land} other {# lande}}",
+      "searchCountries": "Søg efter lande",
+      "noCountryFound": "Intet land matcher",
+      "countries": "Lande"
     },
     "card": {
       "userCount": "Samlet antal brugere af appen",
@@ -116,11 +120,19 @@
       "invalidDateRange": "Vælg venligst et gyldigt datointerval"
     },
     "consumptionTimeline": {
-      "title": "Tidslinje for forbrug: Gennemsnit pr. bruger"
+      "title": "Tidslinje for forbrug: Gennemsnit pr. bruger",
+      "description": "Månedligt gennemsnit pr. bruger med registreret forbrug i den pågældende måned.",
+      "totalOnly": "Kun i alt",
+      "totalAndCountries": "{count, plural, one {I alt og # land} other {I alt og # lande}}",
+      "linesLabel": "Linjer, der vises"
     },
     "energylabels": {
       "title": "Energimærker",
-      "description": "AURORA-projektet har designet et sæt mærker, som giver borgerne en klar forståelse af deres nuværende energiprofil. Et separat sæt mærker er tildelt for energiforbrug og CO2 udledning."
+      "description": "AURORA-projektet har designet et sæt mærker, som giver borgerne en klar forståelse af deres nuværende energiprofil. Et separat sæt mærker er tildelt for energiforbrug og CO2 udledning.",
+      "axisLabels": "Antal mærker (ét pr. bruger og kategori)",
+      "axisShares": "Andel af mærker (ét pr. bruger og kategori)",
+      "tooltipLabels": "{count, plural, one {# mærke} other {# mærker}}",
+      "tooltipShare": "{percent} af mærkerne"
     },
     "genderDistribution": {
       "title": "Kønsfordeling"
@@ -136,17 +148,21 @@
       "reportSnippets": {
         "accountsCreated": "I {countries} er der {userCount} oprettet konti.",
         "genderDistribution": "Af disse brugere identificerer {femaleCount} sig som kvinde, {maleCount} som mand, {nonBinaryCount} som non-binær og {otherCount} som andet.",
-        "totalConsumptions": "I alt har disse brugere oprettet {totalConsumptions} forbrug.",
+        "totalConsumptions": "I alt er der registreret {totalConsumptions} forbrug for disse konti.",
         "consumptionBreakdown": "{transportationCount} er relateret til transport, {electricityCount} til elektricitet og {heatingCount} til opvarmning.",
         "totalEmissions": "Det svarer til i alt {totalEmissions}{unit} CO2 udledninger eller {totalEnergy} kWh energi.",
-        "emissionsByCategory": "{transportationEmissions}{unit} er fra transport ({transportationEnergy} kWh), {electricityEmissions}{unit} fra elektricitet ({electricityEnergy} kWh), og {heatingEmissions}{unit} fra opvarmning ({heatingEnergy} kWh)."
+        "emissionsByCategory": "{transportationEmissions}{unit} er fra transport ({transportationEnergy} kWh), {electricityEmissions}{unit} fra elektricitet ({electricityEnergy} kWh), og {heatingEmissions}{unit} fra opvarmning ({heatingEnergy} kWh).",
+        "consumptionOrigin": "Af alle forbrug er {manualCount} selv indtastet eller redigeret af brugerne, {recurringCount} oprettet automatisk ud fra tilbagevendende forbrug og {pvInvestmentCount} ud fra solcelleinvesteringer.",
+        "activity": "I de 28 dage før dette billede har {activeLast28Days, plural, one {# konto} other {# konti}} mindst ét selv indtastet eller redigeret forbrug registreret ({activePrevious28Days, number} i de 28 dage før), og {withActiveRecurringRule, plural, one {# konto} other {# konti}} har en aktiv regel for tilbagevendende forbrug."
       },
-      "title": "Rapport"
+      "title": "Rapport",
+      "allCountries": "alle lande"
     },
     "snapshots": {
-      "lastUpdated": "De viste data blev sidst opdateret",
-      "selectSnapshot": "Vælg et andet billede",
-      "downloadSnapshot": "Download dette billede"
+      "downloadSnapshot": "Download dette billede",
+      "dataAsOf": "Data pr. {date}",
+      "nearestHint": "Hvis der ikke findes et billede for den valgte dag, vises det nærmeste.",
+      "showLatest": "Vis seneste billede"
     },
     "pv": {
       "howToInvest": "Hvordan investerer man?",
@@ -161,6 +177,51 @@
       "unsupportedRegionMessage": "Denne funktion er i øjeblikket ikke understøttet i din region.",
       "solarPowerProduction": "Fremstillet af solcelleanlæg",
       "lifetimeProduction": "Totale produktion"
+    },
+    "compare": {
+      "trigger": "Sammenlignet med {date}",
+      "triggerNone": "Ingen sammenligning",
+      "daysEarlier": "{days} dage tidligere",
+      "projectEnd": "Projektets afslutning ({date})",
+      "chooseDate": "Vælg en dato",
+      "nearestUsed": "Der findes ikke et billede for den valgte dag, så det nærmeste ({date}) bruges.",
+      "noEarlierSnapshot": "Der findes ikke et tidligere billede at sammenligne med.",
+      "sameSnapshot": "Det nærmeste billede til den valgte dag er det, der allerede vises. Vælg en anden dato for at sammenligne.",
+      "unavailable": "Billedet til sammenligning kunne ikke indlæses.",
+      "groupLabel": "Sammenlign med"
+    },
+    "change": {
+      "since": "siden {date}",
+      "comparedWithLater": "sammenlignet med det senere billede fra {date}"
+    },
+    "usersByCountry": {
+      "title": "Brugere af appen pr. land"
+    },
+    "remainingCountries": {
+      "label": "Øvrige lande ({count})",
+      "note": "“Øvrige lande” samler de {count} lande med færre end {threshold} brugere af appen hver: {countries}. Vælg et land i filteret for at se dets egne værdier. Det er ikke det samme som “Andre lande i EU”, som tæller brugere, der har valgt denne mulighed i appen."
+    },
+    "hints": {
+      "negativeValues": "Negative værdier er fradrag for solenergi (egne solceller eller en solcelleinvestering)."
+    },
+    "activity": {
+      "title": "Aktivitet",
+      "activeLast28Days": "aktive konti inden for de sidste 28 dage",
+      "previous28Days": "{change} i forhold til de foregående 28 dage ({count, number})",
+      "withActiveRecurringRule": "Konti med en aktiv regel for tilbagevendende forbrug",
+      "hint": "Aktiv betyder, at kontoen har mindst én selv indtastet eller redigeret post registreret i de 28 dage før dette billede. Automatisk gentagne poster tæller ikke med.",
+      "notAvailable": "Aktivitetsdata findes for billeder fra {date}.",
+      "incomplete": "Aktivitetsdata er ufuldstændige for dette udvalg."
+    },
+    "origin": {
+      "title": "Efter oprindelse",
+      "manual": "Selv indtastet eller redigeret",
+      "recurring": "Automatisk gentaget",
+      "pvInvestment": "Solcelleinvestering",
+      "perAccount": "Forbrug pr. konto: {total} (heraf selv indtastet eller redigeret: {manual})",
+      "hint": "Appen opretter automatisk gentagne poster hver dag ud fra det tilbagevendende forbrug, som brugerne har sat op. Hvis en bruger redigerer en sådan post, tæller den som selv indtastet eller redigeret.",
+      "notAvailable": "Opdelingen efter oprindelse findes for billeder fra {date}.",
+      "incomplete": "Oprindelsesdata er ufuldstændige for dette udvalg."
     }
   },
   "error": {
@@ -512,7 +573,18 @@
     "energy": "Energi",
     "sinceStart": "Siden starten",
     "power": "Strøm",
-    "view": "Vis"
+    "view": "Vis",
+    "validation": {
+      "required": "Påkrævet",
+      "invalid": "Indtast venligst en gyldig værdi",
+      "number": "Indtast venligst et tal",
+      "option": "Vælg venligst en mulighed",
+      "email": "Indtast venligst en gyldig e-mail adresse",
+      "tooSmallNumber": "Skal være mindst {minimum}",
+      "tooBigNumber": "Må højst være {maximum}",
+      "tooSmallString": "Skal være mindst {minimum} tegn",
+      "tooBigString": "Må højst være {maximum} tegn"
+    }
   },
   "country": {
     "allSelectedCountries": "Alle valgte lande",

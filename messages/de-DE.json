@@ -105,10 +105,14 @@
   "dashboard": {
     "filter": {
       "allCategories": "Alle Kategorien",
-      "selectCountries": "Länder auswählen",
       "invalidData": "Keine Daten entsprechen den ausgewählten Filtern.",
       "absolute": "Absolut",
-      "relative": "Relativ"
+      "relative": "Relativ",
+      "allCountries": "Alle Länder ({count})",
+      "countriesSelected": "{count, plural, one {# Land} other {# Länder}}",
+      "searchCountries": "Länder suchen",
+      "noCountryFound": "Kein passendes Land",
+      "countries": "Länder"
     },
     "card": {
       "userCount": "Gesamtzahl der Nutzer",
@@ -116,11 +120,19 @@
       "invalidDateRange": "Bitte wählen Sie einen gültigen Datumsbereich"
     },
     "consumptionTimeline": {
-      "title": "Verbräuche über Zeit: Durchschnitt pro Nutzer"
+      "title": "Verbräuche über Zeit: Durchschnitt pro Nutzer",
+      "description": "Monatlicher Durchschnitt pro Nutzer mit erfassten Verbräuchen in diesem Monat.",
+      "totalOnly": "Nur Gesamt",
+      "totalAndCountries": "{count, plural, one {Gesamt und # Land} other {Gesamt und # Länder}}",
+      "linesLabel": "Angezeigte Linien"
     },
     "energylabels": {
       "title": "Energieabzeichen",
-      "description": "Im Rahmen des AURORA-Projekts wurde eine Reihe von Abzeichen entwickelt, die den Bürgern ein klares Verständnis ihres aktuellen Energieprofils vermitteln. Für den Energieverbrauch und die Kohlenstoffemissionen wird ein separater Satz von Abzeichen vergeben."
+      "description": "Im Rahmen des AURORA-Projekts wurde eine Reihe von Abzeichen entwickelt, die den Bürgern ein klares Verständnis ihres aktuellen Energieprofils vermitteln. Für den Energieverbrauch und die Kohlenstoffemissionen wird ein separater Satz von Abzeichen vergeben.",
+      "axisLabels": "Anzahl der Abzeichen (eines pro Nutzer und Kategorie)",
+      "axisShares": "Anteil der Abzeichen (eines pro Nutzer und Kategorie)",
+      "tooltipLabels": "{count, plural, one {# Abzeichen} other {# Abzeichen}}",
+      "tooltipShare": "{percent} der Abzeichen"
     },
     "genderDistribution": {
       "title": "Geschlechterverteilung"
@@ -136,17 +148,21 @@
       "reportSnippets": {
         "accountsCreated": "Für {countries} wurden {userCount} Konten erstellt.",
         "genderDistribution": "Von diesen Nutzern identifizieren sich {femaleCount} als weiblich, {maleCount} als männlich, {nonBinaryCount} als nicht-binär und {otherCount} als andere Geschlechter.",
-        "totalConsumptions": "Insgesamt haben diese Benutzer {totalConsumptions} Verbräuche erstellt.",
+        "totalConsumptions": "Insgesamt sind für diese Konten {totalConsumptions} Verbräuche erfasst.",
         "consumptionBreakdown": "{transportationCount} beziehen sich auf Transport, {electricityCount} auf Elektrizität und {heatingCount} auf Heizen.",
         "totalEmissions": "Dies entspricht insgesamt {totalEmissions}{unit} Emissionen oder {totalEnergy} kWh verbrauchter Energie.",
-        "emissionsByCategory": "{transportationEmissions}{unit} stammen aus dem Verkehr ({transportationEnergy} kWh), {electricityEmissions}{unit} aus der Elektrizität ({electricityEnergy} kWh) und {heatingEmissions}{unit} vom Heizen ({heatingEnergy} kWh)."
+        "emissionsByCategory": "{transportationEmissions}{unit} stammen aus dem Verkehr ({transportationEnergy} kWh), {electricityEmissions}{unit} aus der Elektrizität ({electricityEnergy} kWh) und {heatingEmissions}{unit} vom Heizen ({heatingEnergy} kWh).",
+        "consumptionOrigin": "Von allen Verbräuchen wurden {manualCount} von den Nutzern selbst eingetragen oder bearbeitet, {recurringCount} automatisch aus wiederkehrenden Verbräuchen und {pvInvestmentCount} aus PV-Investitionen erzeugt.",
+        "activity": "In den 28 Tagen vor diesem Snapshot ist für {activeLast28Days, plural, one {# Konto} other {# Konten}} mindestens ein selbst eingetragener oder bearbeiteter Verbrauch erfasst ({activePrevious28Days, number} in den 28 Tagen davor), und {withActiveRecurringRule, plural, one {# Konto hat} other {# Konten haben}} eine aktive Regel für wiederkehrende Einträge."
       },
-      "title": "Bericht"
+      "title": "Bericht",
+      "allCountries": "alle Länder"
     },
     "snapshots": {
-      "lastUpdated": "Die angezeigten Daten wurden zuletzt aktualisiert am",
-      "selectSnapshot": "Anderen Snapshot wählen",
-      "downloadSnapshot": "Diesen Snapshot herunterladen"
+      "downloadSnapshot": "Diesen Snapshot herunterladen",
+      "dataAsOf": "Datenstand {date}",
+      "nearestHint": "Gibt es für den gewählten Tag keinen Snapshot, wird der nächstgelegene angezeigt.",
+      "showLatest": "Neuesten Snapshot anzeigen"
     },
     "pv": {
       "howToInvest": "Wie kann ich investieren?",
@@ -161,6 +177,51 @@
       "unsupportedRegionMessage": "Diese Funktion wird derzeit in Ihrer Region nicht unterstützt.",
       "solarPowerProduction": "Solarenergieproduktion",
       "lifetimeProduction": "Gesamtproduktion"
+    },
+    "compare": {
+      "trigger": "Verglichen mit {date}",
+      "triggerNone": "Kein Vergleich",
+      "daysEarlier": "{days} Tage früher",
+      "projectEnd": "Projektende ({date})",
+      "chooseDate": "Datum wählen",
+      "nearestUsed": "Für den gewählten Tag gibt es keinen Snapshot, daher wird der nächstgelegene ({date}) verwendet.",
+      "noEarlierSnapshot": "Es gibt keinen früheren Snapshot zum Vergleichen.",
+      "sameSnapshot": "Der nächstgelegene Snapshot zum gewählten Tag ist der bereits angezeigte. Wählen Sie ein anderes Datum zum Vergleichen.",
+      "unavailable": "Der Snapshot zum Vergleichen konnte nicht geladen werden.",
+      "groupLabel": "Vergleichen mit"
+    },
+    "change": {
+      "since": "seit {date}",
+      "comparedWithLater": "im Vergleich zum späteren Snapshot vom {date}"
+    },
+    "usersByCountry": {
+      "title": "Nutzer nach Land"
+    },
+    "remainingCountries": {
+      "label": "Übrige Länder ({count})",
+      "note": "„Übrige Länder“ fasst die {count} Länder mit jeweils weniger als {threshold} Nutzern zusammen: {countries}. Wählen Sie ein Land im Filter, um seine eigenen Werte zu sehen. Das ist nicht dasselbe wie „Andere in der EU“: Dort werden Nutzer gezählt, die diese Option in der App gewählt haben."
+    },
+    "hints": {
+      "negativeValues": "Negative Werte sind Gutschriften aus Solarstrom (eigene Photovoltaikanlage oder PV-Investition)."
+    },
+    "activity": {
+      "title": "Aktivität",
+      "activeLast28Days": "aktive Konten in den letzten 28 Tagen",
+      "previous28Days": "{change} gegenüber den 28 Tagen davor ({count, number})",
+      "withActiveRecurringRule": "Konten mit aktiver Regel für wiederkehrende Einträge",
+      "hint": "Aktiv heißt: Für das Konto ist in den 28 Tagen vor diesem Snapshot mindestens ein selbst eingetragener oder bearbeiteter Eintrag erfasst. Automatisch wiederholte Einträge zählen nicht.",
+      "notAvailable": "Aktivitätsdaten gibt es für Snapshots ab dem {date}.",
+      "incomplete": "Die Aktivitätsdaten sind für diese Auswahl unvollständig."
+    },
+    "origin": {
+      "title": "Nach Herkunft",
+      "manual": "Selbst eingetragen oder bearbeitet",
+      "recurring": "Automatisch wiederholt",
+      "pvInvestment": "PV-Investition",
+      "perAccount": "Verbräuche pro Konto: {total} (davon selbst eingetragen oder bearbeitet: {manual})",
+      "hint": "Automatisch wiederholte Einträge erzeugt die App jeden Tag aus den wiederkehrenden Verbräuchen, die Nutzer eingerichtet haben. Bearbeitet jemand einen solchen Eintrag, zählt er als selbst eingetragen oder bearbeitet.",
+      "notAvailable": "Die Aufteilung nach Herkunft gibt es für Snapshots ab dem {date}.",
+      "incomplete": "Die Herkunftsdaten sind für diese Auswahl unvollständig."
     }
   },
   "error": {
@@ -512,7 +573,18 @@
     "energy": "Energie",
     "sinceStart": "Seit Beginn",
     "power": "Leistung",
-    "view": "Anzeigen"
+    "view": "Anzeigen",
+    "validation": {
+      "required": "Pflichtfeld",
+      "invalid": "Bitte geben Sie einen gültigen Wert ein",
+      "number": "Bitte geben Sie eine Zahl ein",
+      "option": "Bitte wählen Sie eine Option",
+      "email": "Bitte geben Sie eine gültige E-Mail Adresse ein",
+      "tooSmallNumber": "Muss mindestens {minimum} sein",
+      "tooBigNumber": "Darf höchstens {maximum} sein",
+      "tooSmallString": "Muss mindestens {minimum} Zeichen lang sein",
+      "tooBigString": "Darf höchstens {maximum} Zeichen lang sein"
+    }
   },
   "country": {
     "allSelectedCountries": "Alle ausgewählten Länder",

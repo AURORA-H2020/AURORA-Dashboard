@@ -1,148 +1,195 @@
 "use client";
 
-import { Flex, Heading } from "@radix-ui/themes";
+import { Heading, Text } from "@radix-ui/themes";
 import { InfoIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { ReactNode, SetStateAction, useEffect, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 import { CategoryLineChart } from "@/components/charts/categoryCharts";
+import { EnergyModeTabs } from "@/components/dashboard/energyModeTabs";
+import { MultiSelectPopover } from "@/components/dashboard/multiSelectPopover";
+import { NegativeValuesHint } from "@/components/dashboard/negativeValuesHint";
+import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
+import { useSnapshotScopedState } from "@/components/dashboard/useSnapshotScopedState";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { MonthPicker } from "@/components/ui/month-picker";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { countriesMapping } from "@/lib/constants/common-constants";
-import { temporalData } from "@/lib/transformData";
+import { getCountryColor, REMAINING_COUNTRIES_COLOR } from "@/lib/countryRows";
+import { snapshotDay } from "@/lib/snapshots";
+import { getTimelineData } from "@/lib/transformData";
 import {
-  getSortedCountryLabels,
   getYearsInSummary,
   valueFormatterCarbon,
   valueFormatterEnergy,
 } from "@/lib/utilities";
-import { EnergyMode, TimelineData } from "@/models/dashboard-data";
+import {
+  CountryRow,
+  EnergyMode,
+  TimelineSeries,
+} from "@/models/dashboard-data";
 import { ConsumptionCategory } from "@/models/firestore/consumption/consumption-category";
 import { GlobalSummary } from "@/models/firestore/global-summary/global-summary";
 
+const TOTAL_COLOR = "#475569"; // slate-600
+
 /**
- * Renders a Consumption Timeline Chart with various controls for energy mode, calculation mode, and date range.
- *
- * @param {GlobalSummary | undefined} globalSummaryData - The global summary data.
- * @param {ConsumptionCategory[]} categories - The consumption categories.
- * @param {string} title - The title of the chart.
- * @return {ReactNode} The rendered consumption timeline chart.
+ * Monthly average per user over time. By default it shows one line for the
+ * whole selection; single countries can be added as extra lines.
  */
 const ConsumptionTimelineChart = ({
   globalSummaryData,
+  countryIDs,
+  rows,
   categories,
   title,
 }: {
-  globalSummaryData: GlobalSummary | undefined;
+  globalSummaryData: GlobalSummary;
+  countryIDs: string[];
+  rows: CountryRow[];
   categories: ConsumptionCategory[];
   title: string;
 }): ReactNode => {
   const t = useTranslations();
   const locale = useLocale();
+  const { rowLabel } = useCountryLabel();
 
-  const [dateRange, setDateRange] = useState<DateRange | undefined>({
-    from: new Date(new Date().getFullYear() - 1, 0, 1),
-    to: new Date(new Date().getFullYear(), 11, 31),
-  });
+  // Default range: from January of the year before the snapshot's (Berlin)
+  // year to December of that year. Reset when another snapshot is selected.
+  const snapshotYear = Number(snapshotDay(globalSummaryData.date).slice(0, 4));
+  const defaultRange = useMemo<DateRange>(
+    () => ({
+      from: new Date(snapshotYear - 1, 0, 1),
+      to: new Date(snapshotYear, 11, 31),
+    }),
+    [snapshotYear],
+  );
+  const [dateRange, setDateRange] = useSnapshotScopedState<
+    DateRange | undefined
+  >(globalSummaryData.date, defaultRange);
+  const [energyMode, setEnergyMode] = useState<EnergyMode>("carbon");
+  const [shownKeys, setShownKeys] = useState<string[]>([]);
 
-  const [transformedData, setTransformedData] = useState<TimelineData[]>([]);
+  // Lines that can be added: every row, plus each country inside the
+  // "Remaining countries" group on its own. The total line is not affected.
+  const overlayRows = useMemo(() => {
+    const members = rows
+      .filter((row) => row.isGroup)
+      .flatMap((row) => row.countryIDs)
+      .map((id) => ({ key: id, countryIDs: [id], isGroup: false }))
+      .sort((a, b) => rowLabel(a).localeCompare(rowLabel(b)));
+    return [...rows, ...members];
+  }, [rows, rowLabel]);
 
-  const handleDateChange = (
-    dateRange: SetStateAction<DateRange | undefined>,
-  ) => {
-    setDateRange(dateRange);
-  };
+  // Lines that are no longer part of the selection are dropped
+  const shownRows = useMemo(
+    () => overlayRows.filter((row) => shownKeys.includes(row.key)),
+    [overlayRows, shownKeys],
+  );
+  const totalLabel = t("country.allSelectedCountries");
 
-  const [selectedEnergyMode, setSelectedEnergyMode] =
-    useState<EnergyMode>("carbon");
+  const series: TimelineSeries[] = useMemo(
+    () => [
+      { label: totalLabel, countryIDs },
+      ...shownRows.map((row) => ({
+        label: rowLabel(row),
+        countryIDs: row.countryIDs,
+      })),
+    ],
+    [totalLabel, countryIDs, shownRows, rowLabel],
+  );
 
-  const handleEnergyModeChange = (selectedEnergyMode: string) => {
-    setSelectedEnergyMode(selectedEnergyMode as EnergyMode);
-  };
+  const isValidRange =
+    dateRange?.from && dateRange?.to && dateRange.from < dateRange.to;
 
-  useEffect(() => {
-    const countryNames = countriesMapping.map((country) => ({
-      id: country.ID,
-      name: t(country.name),
-    }));
-    const updatedTemporalData = temporalData(
+  const data = useMemo(
+    () =>
+      isValidRange
+        ? getTimelineData(globalSummaryData, {
+            mode: energyMode,
+            categories,
+            from: dateRange.from!,
+            to: dateRange.to!,
+            series,
+            locale,
+          })
+        : [],
+    [
       globalSummaryData,
-      selectedEnergyMode,
+      energyMode,
       categories,
       dateRange,
-      "relative",
-      countryNames,
+      isValidRange,
+      series,
       locale,
-    );
-
-    setTransformedData(updatedTemporalData);
-  }, [globalSummaryData, selectedEnergyMode, categories, dateRange, t, locale]);
-
-  const includedCountryIds = globalSummaryData?.countries.map(
-    (country) => country.countryID,
+    ],
   );
+
+  const options = overlayRows.map((row) => ({
+    value: row.key,
+    label: rowLabel(row),
+    color: row.isGroup ? REMAINING_COUNTRIES_COLOR : getCountryColor(row.key),
+  }));
 
   return (
     <>
-      <Flex justify="between">
-        <Heading>{title}</Heading>
-      </Flex>
-      <Flex
-        direction={{ initial: "column", sm: "row" }}
-        className="mt-6 gap-2 gap-x-4"
-      >
-        <Tabs value={selectedEnergyMode} onValueChange={handleEnergyModeChange}>
-          <div className="overflow-x-auto">
-            <TabsList className="w-full">
-              <TabsTrigger value="carbon" className="w-full">
-                {
-                  // t("common.co2emission")
-                  t.rich("common.co2emission", {
-                    sub: (chunks) => (
-                      <>
-                        <sub className="mr-1">{chunks}</sub>
-                      </>
-                    ),
-                  })
-                }
-              </TabsTrigger>
-              <TabsTrigger value="energy" className="w-full">
-                {t("common.energyUsage")}
-              </TabsTrigger>
-            </TabsList>
-          </div>
-        </Tabs>
-
+      <Heading as="h2">{title}</Heading>
+      <Text as="p" size="2" className="mt-1 text-muted-foreground">
+        {t("dashboard.consumptionTimeline.description")}
+      </Text>
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-4">
+        <EnergyModeTabs value={energyMode} onChange={setEnergyMode} />
         <MonthPicker
           dateRange={dateRange}
           validYears={getYearsInSummary(globalSummaryData)}
-          onChange={handleDateChange}
+          onChange={setDateRange}
         />
-      </Flex>
+        <MultiSelectPopover
+          className="sm:w-64"
+          options={options}
+          selected={shownRows.map((row) => row.key)}
+          onChange={setShownKeys}
+          triggerLabel={
+            shownRows.length === 0
+              ? t("dashboard.consumptionTimeline.totalOnly")
+              : t("dashboard.consumptionTimeline.totalAndCountries", {
+                  count: shownRows.length,
+                })
+          }
+          listLabel={t("dashboard.consumptionTimeline.linesLabel")}
+          resetLabel={t("dashboard.consumptionTimeline.totalOnly")}
+          searchPlaceholder={t("dashboard.filter.searchCountries")}
+          emptyText={t("dashboard.filter.noCountryFound")}
+        />
+      </div>
 
-      {dateRange?.from && dateRange?.to && dateRange.from < dateRange.to ? (
+      {isValidRange ? (
         <CategoryLineChart
           className="mt-8"
-          data={transformedData}
+          data={data}
           index="dateString"
-          categories={getSortedCountryLabels(includedCountryIds).names.map(
-            (name) => t(name),
-          )}
-          colors={getSortedCountryLabels(includedCountryIds).colors}
+          categories={series.map((e) => e.label)}
+          colors={[
+            TOTAL_COLOR,
+            ...shownRows.map((row) =>
+              row.isGroup
+                ? REMAINING_COUNTRIES_COLOR
+                : getCountryColor(row.key),
+            ),
+          ]}
+          emphasize={totalLabel}
           valueFormatter={
-            selectedEnergyMode == "carbon"
+            energyMode === "carbon"
               ? valueFormatterCarbon
               : valueFormatterEnergy
           }
           yAxisWidth={60}
         />
       ) : (
-        <Alert variant={"destructive"}>
+        <Alert variant="destructive" className="mt-8">
           <InfoIcon className="h-4 w-4" />
           <AlertTitle>{t("dashboard.card.invalidDateRange")}</AlertTitle>
         </Alert>
       )}
+      <NegativeValuesHint className="mt-4" categories={categories} />
     </>
   );
 };
