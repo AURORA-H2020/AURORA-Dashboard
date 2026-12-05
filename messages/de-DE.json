@@ -128,7 +128,8 @@
     },
     "energylabels": {
       "title": "Energieabzeichen",
-      "description": "Im Rahmen des AURORA-Projekts wurde eine Reihe von Abzeichen entwickelt, die den Bürgern ein klares Verständnis ihres aktuellen Energieprofils vermitteln. Für den Energieverbrauch und die Kohlenstoffemissionen wird ein separater Satz von Abzeichen vergeben."
+      "description": "Im Rahmen des AURORA-Projekts wurde eine Reihe von Abzeichen entwickelt, die den Bürgern ein klares Verständnis ihres aktuellen Energieprofils vermitteln. Für den Energieverbrauch und die Kohlenstoffemissionen wird ein separater Satz von Abzeichen vergeben.",
+      "allCategoriesHint": "Bei allen Kategorien zählt jeder Nutzer einmal: Sein Abzeichen in jeder der {count} Kategorien zählt als 1/{count}. Unbekannte Abzeichen werden nicht angezeigt."
     },
     "genderDistribution": {
       "title": "Geschlechterverteilung"

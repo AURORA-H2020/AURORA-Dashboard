@@ -2,6 +2,7 @@
 
 import { Flex, Heading } from "@radix-ui/themes";
 import { Info } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode, useMemo, useState } from "react";
 import { LabelInfoModal } from "@/components/app/common/modals/labelInfoModal";
 import { CategoryBarChart } from "@/components/charts/categoryCharts";
@@ -21,11 +22,7 @@ import { labelMappings } from "@/lib/constants/consumption-constants";
 import { sortRowsByValue } from "@/lib/countryRows";
 import { snapshotDay } from "@/lib/snapshots";
 import { getLabelCounts } from "@/lib/transformData";
-import {
-  getYearsInSummary,
-  valueFormatterAbsolute,
-  valueFormatterPercentage,
-} from "@/lib/utilities";
+import { getYearsInSummary, valueFormatterPercentage } from "@/lib/utilities";
 import {
   CalculationMode,
   CountryRow,
@@ -49,6 +46,8 @@ const LabelSummary = ({
   categories: ConsumptionCategory[];
   title: string;
 }): ReactNode => {
+  const t = useTranslations();
+  const format = useFormatter();
   const { rowLabel } = useCountryLabel();
 
   const years = getYearsInSummary(globalSummaryData);
@@ -143,13 +142,21 @@ const LabelSummary = ({
         colors={labelMappings.map((label) => label.color)}
         valueFormatter={
           calculationMode === "absolute"
-            ? valueFormatterAbsolute
+            ? (value) => format.number(value, { maximumFractionDigits: 1 })
             : valueFormatterPercentage
         }
         stacked
         relative={calculationMode === "relative"}
         layout="vertical"
       />
+      {categories.length > 1 && (
+        <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          {t("dashboard.energylabels.allCategoriesHint", {
+            count: categories.length,
+          })}
+        </p>
+      )}
     </>
   );
 };

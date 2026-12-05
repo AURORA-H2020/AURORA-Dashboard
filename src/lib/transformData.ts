@@ -302,9 +302,14 @@ export function getTimelineData(
 }
 
 /**
- * Counts the energy labels of the given countries in one year. Each user's
- * yearly label per category is counted once, so with several categories a
- * user can be counted once per category.
+ * Counts the energy labels of the given countries in one year.
+ *
+ * Each user has one yearly label per category. The snapshot only has counts
+ * per category, not which labels belong to the same user, so with several
+ * categories each user's label in each category counts 1 / (number of
+ * selected categories). That way every user adds up to one in total (less if
+ * some of their labels are unknown, as unknown labels are not shown). With a
+ * single category the counts are whole users, as before.
  */
 export function getLabelCounts(
   globalSummaryData: GlobalSummary | undefined,
@@ -341,6 +346,11 @@ export function getLabelCounts(
         }
       }
     }
+  }
+
+  const weight = categories.length > 1 ? 1 / categories.length : 1;
+  for (const { label } of labelMappings) {
+    counts[label] *= weight;
   }
 
   return counts;

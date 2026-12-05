@@ -128,7 +128,8 @@
     },
     "energylabels": {
       "title": "Etiquetas energéticas",
-      "description": "El proyecto AURORA ha diseñado un conjunto de etiquetas que permiten a los ciudadanos conocer claramente su perfil energético actual. Se asigna un conjunto separado de etiquetas para el Consumo Energético y las Emisiones de Carbono."
+      "description": "El proyecto AURORA ha diseñado un conjunto de etiquetas que permiten a los ciudadanos conocer claramente su perfil energético actual. Se asigna un conjunto separado de etiquetas para el Consumo Energético y las Emisiones de Carbono.",
+      "allCategoriesHint": "Con todas las categorías, cada usuario cuenta una vez: su etiqueta en cada una de las {count} categorías cuenta como 1/{count}. Las etiquetas desconocidas no se muestran."
     },
     "genderDistribution": {
       "title": "Distribución por sexos"

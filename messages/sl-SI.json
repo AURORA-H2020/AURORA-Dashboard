@@ -128,7 +128,8 @@
     },
     "energylabels": {
       "title": "Energijske oznake",
-      "description": "V okviru projekta AURORA je bil oblikovan niz oznak, ki občanom omogočajo jasno razumevanje njihovega trenutnega energetskega profila. Za porabo energije in emisije ogljika sta dodeljena ločena sklopa oznak."
+      "description": "V okviru projekta AURORA je bil oblikovan niz oznak, ki občanom omogočajo jasno razumevanje njihovega trenutnega energetskega profila. Za porabo energije in emisije ogljika sta dodeljena ločena sklopa oznak.",
+      "allCategoriesHint": "Pri vseh kategorijah je vsak uporabnik štet enkrat: njegova oznaka v vsaki od {count} kategorij šteje kot 1/{count}. Neznane oznake niso prikazane."
     },
     "genderDistribution": {
       "title": "Porazdelitev po spolu"

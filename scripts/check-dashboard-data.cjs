@@ -267,6 +267,74 @@ check("compare parameter parsing", () => {
   });
 });
 
+// --- Country filter in the URL -------------------------------------------
+
+check("countries parameter", () => {
+  assert.deepEqual(cr.parseCountriesParam(null), []);
+  assert.deepEqual(cr.parseCountriesParam(""), []);
+  assert.deepEqual(cr.parseCountriesParam("a1,b2,a1,,bad id,<x>"), [
+    "a1",
+    "b2",
+  ]);
+  assert.equal(cr.setCountriesParam("file=x&countries=a", []), "file=x");
+  assert.equal(
+    cr.setCountriesParam("compare=project-end", ["a1", "b2"]),
+    "compare=project-end&countries=a1,b2",
+  );
+});
+
+// --- Energy labels --------------------------------------------------------
+
+check("energy labels: each user counted once with all categories", () => {
+  const labels = (counts) =>
+    Object.entries(counts).map(([label, n]) => ({
+      label,
+      carbonEmissions: n,
+      energyExpended: n,
+    }));
+  const summary = {
+    date: 0,
+    countries: [
+      {
+        countryID: "x",
+        cities: [
+          {
+            categories: [
+              {
+                category: "transportation",
+                temporal: [{ year: "2026", categoryLabels: labels({ A: 2 }) }],
+              },
+              {
+                category: "electricity",
+                temporal: [{ year: "2026", categoryLabels: labels({ B: 2 }) }],
+              },
+              {
+                category: "heating",
+                temporal: [
+                  { year: "2026", categoryLabels: labels({ unknown: 2 }) },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const all = td.getLabelCounts(summary, ["x"], "carbon", categories, "2026");
+  assert.ok(Math.abs(all.A - 2 / 3) < 1e-9);
+  assert.ok(Math.abs(all.B - 2 / 3) < 1e-9);
+  const total = Object.values(all).reduce((a, b) => a + b, 0);
+  assert.ok(total <= 2 + 1e-9, "never more than the 2 users");
+  const one = td.getLabelCounts(
+    summary,
+    ["x"],
+    "carbon",
+    ["transportation"],
+    "2026",
+  );
+  assert.equal(one.A, 2);
+});
+
 // --- Real snapshots (optional) --------------------------------------------
 
 // Report totals published before the redesign, to catch rounding changes
