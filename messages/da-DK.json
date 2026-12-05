@@ -195,9 +195,9 @@
     "usersByCountry": {
       "title": "Brugere af appen pr. land"
     },
-    "smallerCountries": {
-      "label": "Mindre lande",
-      "note": "“Mindre lande” samler de {count} lande med færre end {threshold} brugere af appen hver: {countries}. Vælg et land i landefilteret for at se dets egne værdier. Det er ikke det samme som “Andre lande i EU”, som tæller brugere, der har valgt denne mulighed i appen."
+    "remainingCountries": {
+      "label": "Øvrige lande ({count})",
+      "note": "“Øvrige lande” samler de {count} lande med færre end {threshold} brugere af appen hver: {countries}. Vælg et land i filteret for at se dets egne værdier. Det er ikke det samme som “Andre lande i EU”, som tæller brugere, der har valgt denne mulighed i appen."
     },
     "hints": {
       "negativeValues": "Negative værdier er fradrag for solenergi (egne solceller eller en solcelleinvestering)."

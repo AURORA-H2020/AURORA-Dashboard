@@ -5,15 +5,15 @@ import { BarList } from "@/components/charts/categoryCharts";
 import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
 import {
   getCountryColor,
+  REMAINING_COUNTRIES_COLOR,
   SMALL_COUNTRY_THRESHOLD,
-  SMALLER_COUNTRIES_COLOR,
   sortRowsByValue,
 } from "@/lib/countryRows";
 import { CountryRow, MetaData } from "@/models/dashboard-data";
 
 /**
- * App users per country as sorted horizontal bars, with the "Smaller
- * countries" group last and a note listing the countries in it.
+ * App users per country as sorted horizontal bars, with the "Remaining
+ * countries (N)" group last and a note listing the countries in it.
  */
 const CountryUsersBarChart = ({
   metaData,
@@ -37,11 +37,9 @@ const CountryUsersBarChart = ({
     rows.map((row) => ({
       key: row.key,
       isGroup: row.isGroup,
-      name: row.isGroup
-        ? `${rowLabel(row)} (${row.countryIDs.length})`
-        : rowLabel(row),
+      name: rowLabel(row),
       value: userCount(row.countryIDs),
-      color: row.isGroup ? SMALLER_COUNTRIES_COLOR : getCountryColor(row.key),
+      color: row.isGroup ? REMAINING_COUNTRIES_COLOR : getCountryColor(row.key),
     })),
   );
 
@@ -61,7 +59,7 @@ const CountryUsersBarChart = ({
       />
       {groupNames && (
         <p className="mt-4 max-w-prose text-sm text-muted-foreground">
-          {t("dashboard.smallerCountries.note", {
+          {t("dashboard.remainingCountries.note", {
             count: groupNames.length,
             threshold: SMALL_COUNTRY_THRESHOLD,
             countries: groupNames.join(", "),

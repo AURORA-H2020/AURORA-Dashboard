@@ -5,7 +5,7 @@ import { CountryRow } from "@/models/dashboard-data";
 
 /**
  * Returns a function that gives the translated name of a country, or of the
- * "Smaller countries" group for a group row.
+ * "Remaining countries" group for a group row.
  */
 export const useCountryLabel = () => {
   const t = useTranslations();
@@ -21,7 +21,9 @@ export const useCountryLabel = () => {
   const rowLabel = useCallback(
     (row: CountryRow): string =>
       row.isGroup
-        ? t("dashboard.smallerCountries.label")
+        ? t("dashboard.remainingCountries.label", {
+            count: row.countryIDs.length,
+          })
         : countryLabel(row.key),
     [t, countryLabel],
   );

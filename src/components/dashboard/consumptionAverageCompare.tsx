@@ -9,7 +9,7 @@ import { NegativeValuesHint } from "@/components/dashboard/negativeValuesHint";
 import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
 import {
   getCountryColor,
-  SMALLER_COUNTRIES_COLOR,
+  REMAINING_COUNTRIES_COLOR,
   sortRowsByValue,
 } from "@/lib/countryRows";
 import { getAveragePerUser, getMetaDataSummary } from "@/lib/transformData";
@@ -56,7 +56,9 @@ const ConsumptionAverageCompare = ({
         isGroup: row.isGroup,
         name: rowLabel(row),
         value: average(row.countryIDs),
-        color: row.isGroup ? SMALLER_COUNTRIES_COLOR : getCountryColor(row.key),
+        color: row.isGroup
+          ? REMAINING_COUNTRIES_COLOR
+          : getCountryColor(row.key),
       }))
       .filter((row) => row.value !== 0),
   );

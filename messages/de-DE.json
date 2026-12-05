@@ -195,9 +195,9 @@
     "usersByCountry": {
       "title": "Nutzer nach Land"
     },
-    "smallerCountries": {
-      "label": "Kleinere Länder",
-      "note": "„Kleinere Länder“ fasst die {count} Länder mit jeweils weniger als {threshold} Nutzern zusammen: {countries}. Wählen Sie ein Land im Länderfilter, um seine eigenen Werte zu sehen. Das ist nicht dasselbe wie „Andere in der EU“: Dort werden Nutzer gezählt, die diese Option in der App gewählt haben."
+    "remainingCountries": {
+      "label": "Übrige Länder ({count})",
+      "note": "„Übrige Länder“ fasst die {count} Länder mit jeweils weniger als {threshold} Nutzern zusammen: {countries}. Wählen Sie ein Land im Filter, um seine eigenen Werte zu sehen. Das ist nicht dasselbe wie „Andere in der EU“: Dort werden Nutzer gezählt, die diese Option in der App gewählt haben."
     },
     "hints": {
       "negativeValues": "Negative Werte sind Gutschriften aus Solarstrom (eigene Photovoltaikanlage oder PV-Investition)."

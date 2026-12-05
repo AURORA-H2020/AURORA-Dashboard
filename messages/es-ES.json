@@ -195,9 +195,9 @@
     "usersByCountry": {
       "title": "Usuarios de la aplicación por país"
     },
-    "smallerCountries": {
-      "label": "Países más pequeños",
-      "note": "«Países más pequeños» agrupa los {count} países con menos de {threshold} usuarios de la aplicación cada uno: {countries}. Elija un país en el filtro de países para ver sus propios valores. No es lo mismo que «Otros en la UE», que cuenta a los usuarios que eligieron esa opción en la aplicación."
+    "remainingCountries": {
+      "label": "Resto de países ({count})",
+      "note": "«Resto de países» agrupa los {count} países con menos de {threshold} usuarios de la aplicación cada uno: {countries}. Elija un país en el filtro para ver sus propios valores. No es lo mismo que «Otros en la UE», que cuenta a los usuarios que eligieron esa opción en la aplicación."
     },
     "hints": {
       "negativeValues": "Los valores negativos son créditos de energía solar (paneles solares propios o una inversión solar)."

@@ -13,7 +13,7 @@ import { useCountryLabel } from "@/components/dashboard/useCountryLabel";
 import { useSnapshotScopedState } from "@/components/dashboard/useSnapshotScopedState";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { MonthPicker } from "@/components/ui/month-picker";
-import { getCountryColor, SMALLER_COUNTRIES_COLOR } from "@/lib/countryRows";
+import { getCountryColor, REMAINING_COUNTRIES_COLOR } from "@/lib/countryRows";
 import { snapshotDay } from "@/lib/snapshots";
 import { getTimelineData } from "@/lib/transformData";
 import {
@@ -69,7 +69,7 @@ const ConsumptionTimelineChart = ({
   const [shownKeys, setShownKeys] = useState<string[]>([]);
 
   // Lines that can be added: every row, plus each country inside the
-  // "Smaller countries" group on its own. The total line is not affected.
+  // "Remaining countries" group on its own. The total line is not affected.
   const overlayRows = useMemo(() => {
     const members = rows
       .filter((row) => row.isGroup)
@@ -126,7 +126,7 @@ const ConsumptionTimelineChart = ({
   const options = overlayRows.map((row) => ({
     value: row.key,
     label: rowLabel(row),
-    color: row.isGroup ? SMALLER_COUNTRIES_COLOR : getCountryColor(row.key),
+    color: row.isGroup ? REMAINING_COUNTRIES_COLOR : getCountryColor(row.key),
   }));
 
   return (
@@ -170,7 +170,9 @@ const ConsumptionTimelineChart = ({
           colors={[
             TOTAL_COLOR,
             ...shownRows.map((row) =>
-              row.isGroup ? SMALLER_COUNTRIES_COLOR : getCountryColor(row.key),
+              row.isGroup
+                ? REMAINING_COUNTRIES_COLOR
+                : getCountryColor(row.key),
             ),
           ]}
           emphasize={totalLabel}

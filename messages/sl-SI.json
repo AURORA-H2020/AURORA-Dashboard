@@ -195,9 +195,9 @@
     "usersByCountry": {
       "title": "Uporabniki aplikacije po državah"
     },
-    "smallerCountries": {
-      "label": "Manjše države",
-      "note": "»Manjše države« združuje {count} držav z manj kot {threshold} uporabniki aplikacije na državo: {countries}. Za prikaz lastnih vrednosti izberi državo v filtru držav. To ni isto kot »Ostali v EU«, kjer so šteti uporabniki, ki so v aplikaciji izbrali to možnost."
+    "remainingCountries": {
+      "label": "Preostale države ({count})",
+      "note": "»Preostale države« združuje {count, plural, one {# državo} two {# državi} few {# države} other {# držav}} z manj kot {threshold} uporabniki aplikacije na državo: {countries}. Za prikaz lastnih vrednosti izberi državo v filtru. To ni isto kot »Ostali v EU«, kjer so šteti uporabniki, ki so v aplikaciji izbrali to možnost."
     },
     "hints": {
       "negativeValues": "Negativne vrednosti so dobropisi iz sončne energije (lastni sončni paneli ali naložba v sončno elektrarno)."
