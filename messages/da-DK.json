@@ -151,7 +151,9 @@
         "totalConsumptions": "I alt har disse brugere oprettet {totalConsumptions} forbrug.",
         "consumptionBreakdown": "{transportationCount} er relateret til transport, {electricityCount} til elektricitet og {heatingCount} til opvarmning.",
         "totalEmissions": "Det svarer til i alt {totalEmissions}{unit} CO2 udledninger eller {totalEnergy} kWh energi.",
-        "emissionsByCategory": "{transportationEmissions}{unit} er fra transport ({transportationEnergy} kWh), {electricityEmissions}{unit} fra elektricitet ({electricityEnergy} kWh), og {heatingEmissions}{unit} fra opvarmning ({heatingEnergy} kWh)."
+        "emissionsByCategory": "{transportationEmissions}{unit} er fra transport ({transportationEnergy} kWh), {electricityEmissions}{unit} fra elektricitet ({electricityEnergy} kWh), og {heatingEmissions}{unit} fra opvarmning ({heatingEnergy} kWh).",
+        "consumptionOrigin": "Af alle forbrug er {manualCount} selv indtastet eller redigeret af brugerne, {recurringCount} oprettet automatisk ud fra tilbagevendende forbrug og {pvInvestmentCount} ud fra solcelleinvesteringer.",
+        "activity": "I de 28 dage før dette billede har {activeLast28Days, plural, one {# konto} other {# konti}} selv indtastet eller redigeret forbrug ({activePrevious28Days} i de 28 dage før), og {withActiveRecurringRule, plural, one {# konto} other {# konti}} har en aktiv regel for tilbagevendende forbrug."
       },
       "title": "Rapport",
       "allCountries": "alle lande"
@@ -201,6 +203,22 @@
     },
     "hints": {
       "negativeValues": "Negative værdier er fradrag for solenergi (egne solceller eller en solcelleinvestering)."
+    },
+    "activity": {
+      "title": "Aktivitet",
+      "activeLast28Days": "aktive konti inden for de sidste 28 dage",
+      "previous28Days": "De foregående 28 dage: {count}. Forskel: {change}",
+      "withActiveRecurringRule": "Konti med en aktiv regel for tilbagevendende forbrug",
+      "hint": "Aktiv betyder, at kontoen selv har indtastet eller redigeret mindst ét forbrug i de 28 dage før billedet. Automatisk gentagne poster tæller ikke med.",
+      "notAvailable": "Aktivitetsdata findes for billeder fra {date}."
+    },
+    "origin": {
+      "title": "Efter oprindelse",
+      "manual": "Selv indtastet eller redigeret",
+      "recurring": "Automatisk gentaget",
+      "pvInvestment": "Solcelleinvestering",
+      "perAccount": "Forbrug pr. konto: {total} (heraf selv indtastet eller redigeret: {manual})",
+      "hint": "Appen opretter automatisk gentagne poster hver dag ud fra det tilbagevendende forbrug, som brugerne har sat op. Hvis en bruger redigerer en sådan post, tæller den som selv indtastet eller redigeret."
     }
   },
   "error": {

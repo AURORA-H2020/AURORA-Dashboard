@@ -151,7 +151,9 @@
         "totalConsumptions": "No total, estes utilizadores criaram {totalConsumptions} consumos.",
         "consumptionBreakdown": "{transportationCount} estão relacionados com o transporte, {electricityCount} com a eletricidade e {heatingCount} com o aquecimento.",
         "totalEmissions": "Isto equivale a um total de {totalEmissions}{unit} emissões ou {totalEnergy} kWh de energia utilizada.",
-        "emissionsByCategory": "As {transportationEmissions}{unit} são provenientes dos transportes ({transportationEnergy} kWh), as {electricityEmissions}{unit} da eletricidade ({electricityEnergy} kWh) e as {heatingEmissions}{unit} do aquecimento ({heatingEnergy} kWh)."
+        "emissionsByCategory": "As {transportationEmissions}{unit} são provenientes dos transportes ({transportationEnergy} kWh), as {electricityEmissions}{unit} da eletricidade ({electricityEnergy} kWh) e as {heatingEmissions}{unit} do aquecimento ({heatingEnergy} kWh).",
+        "consumptionOrigin": "De todos os consumos, {manualCount} foram introduzidos ou editados pelos próprios utilizadores, {recurringCount} foram criados automaticamente a partir de consumos recorrentes e {pvInvestmentCount} a partir de investimentos solares.",
+        "activity": "Nos 28 dias anteriores a este momento, {activeLast28Days, plural, one {# conta teve} other {# contas tiveram}} consumos introduzidos ou editados pelo utilizador ({activePrevious28Days} nos 28 dias anteriores a esses) e {withActiveRecurringRule, plural, one {# conta tem} other {# contas têm}} uma regra de consumo recorrente ativa."
       },
       "title": "Relatório",
       "allCountries": "todos os países"
@@ -201,6 +203,22 @@
     },
     "hints": {
       "negativeValues": "Os valores negativos são créditos de energia solar (painéis solares próprios ou um investimento solar)."
+    },
+    "activity": {
+      "title": "Atividade",
+      "activeLast28Days": "contas ativas nos últimos 28 dias",
+      "previous28Days": "28 dias anteriores: {count}. Diferença: {change}",
+      "withActiveRecurringRule": "Contas com uma regra de consumo recorrente ativa",
+      "hint": "Ativa significa que na conta foi introduzido ou editado pelo menos um consumo à mão nos 28 dias anteriores a este momento. As entradas recorrentes automáticas não contam.",
+      "notAvailable": "Os dados de atividade estão disponíveis a partir de {date}."
+    },
+    "origin": {
+      "title": "Por origem",
+      "manual": "Introduzido ou editado pelo utilizador",
+      "recurring": "Recorrente automático",
+      "pvInvestment": "Investimento solar",
+      "perAccount": "Consumos por conta: {total} (dos quais introduzidos ou editados pelo utilizador: {manual})",
+      "hint": "A app cria todos os dias as entradas recorrentes automáticas a partir dos consumos recorrentes que os utilizadores configuraram. Se um utilizador editar uma delas, conta como introduzida ou editada pelo utilizador."
     }
   },
   "error": {

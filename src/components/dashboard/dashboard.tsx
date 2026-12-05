@@ -4,6 +4,7 @@ import { BlocksIcon, Globe, Info, UsersIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode, useMemo, useState } from "react";
+import { ActivityCard } from "@/components/dashboard/activityCard";
 import { AutoReport } from "@/components/dashboard/autoReport";
 import { ChangeReference } from "@/components/dashboard/changeSince";
 import { ConsumptionTimelineChart } from "@/components/dashboard/charts/consumptionTimelineChart";
@@ -13,6 +14,7 @@ import { LabelSummary } from "@/components/dashboard/charts/labelSummary";
 import { ConsumptionAverageCompare } from "@/components/dashboard/consumptionAverageCompare";
 import { ConsumptionCardSummary } from "@/components/dashboard/consumptionCardSummary";
 import { ConsumptionCardSummaryCategory } from "@/components/dashboard/consumptionCardSummaryCategory";
+import { ConsumptionOriginSplit } from "@/components/dashboard/consumptionOriginSplit";
 import { KpiCard } from "@/components/dashboard/kpiCard";
 import { MultiSelectPopover } from "@/components/dashboard/multiSelectPopover";
 import {
@@ -44,7 +46,9 @@ import { CompareSelection, SnapshotFile } from "@/lib/snapshots";
 import {
   getCountryTotals,
   getMetaData,
+  sumActivity,
   sumConsumptionCounts,
+  sumConsumptionsByOrigin,
   sumCountryTotals,
 } from "@/lib/transformData";
 import { CountryTotals, SnapshotComparison } from "@/models/dashboard-data";
@@ -149,6 +153,15 @@ const Dashboard = ({
         ) as Record<ConsumptionCategory, number>)
       : undefined;
 
+  // Activity counts and the split by origin are missing in snapshots before
+  // 7 December 2026 (undefined); the cards then leave them out
+  const activityOf = (totals: CountryTotals[] | undefined) =>
+    totals
+      ? sumActivity(totals, isAllCountries ? undefined : pickedIDs)
+      : undefined;
+  const userCount = sumOf(currentTotals, (c) => c.userCount) ?? 0;
+  const byOrigin = sumConsumptionsByOrigin(metaData, selectedCategories);
+
   const countryOptions = allMetaData
     .map((country) => ({
       value: country.countryID,
@@ -228,15 +241,22 @@ const Dashboard = ({
         </Alert>
       ) : (
         <div className="mt-4 flex flex-col gap-4">
-          {/* Room for a third card (activity) in a later version */}
           <div className="grid gap-4 md:grid-cols-2">
-            <KpiCard
-              title={t("dashboard.card.userCount")}
-              icon={UsersIcon}
-              value={sumOf(currentTotals, (c) => c.userCount) ?? 0}
-              previous={sumOf(previousTotals, (c) => c.userCount)}
-              reference={reference}
-            />
+            <div className="flex flex-col gap-4">
+              <KpiCard
+                className="h-auto"
+                title={t("dashboard.card.userCount")}
+                icon={UsersIcon}
+                value={userCount}
+                previous={sumOf(previousTotals, (c) => c.userCount)}
+                reference={reference}
+              />
+              <ActivityCard
+                current={activityOf(currentTotals)}
+                previous={activityOf(previousTotals)}
+                reference={reference}
+              />
+            </div>
             <KpiCard
               title={t("dashboard.card.individualConsumptions")}
               icon={BlocksIcon}
@@ -260,6 +280,12 @@ const Dashboard = ({
                 <ConsumptionCardSummaryCategory
                   metaData={metaData}
                   category={selectedCategories[0]}
+                />
+              )}
+              {byOrigin && (
+                <ConsumptionOriginSplit
+                  byOrigin={byOrigin}
+                  userCount={userCount}
                 />
               )}
             </KpiCard>

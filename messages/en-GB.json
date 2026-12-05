@@ -151,7 +151,9 @@
         "totalConsumptions": "In total, those users have created {totalConsumptions} consumptions.",
         "consumptionBreakdown": "{transportationCount} are related to transportation, {electricityCount} to electricity, and {heatingCount} to heating.",
         "totalEmissions": "This amounts to a total of {totalEmissions}{unit} emissions or {totalEnergy} kWh of energy used.",
-        "emissionsByCategory": "{transportationEmissions}{unit} are from transportation ({transportationEnergy} kWh), {electricityEmissions}{unit} from electricity ({electricityEnergy} kWh), and {heatingEmissions}{unit} from heating ({heatingEnergy} kWh)."
+        "emissionsByCategory": "{transportationEmissions}{unit} are from transportation ({transportationEnergy} kWh), {electricityEmissions}{unit} from electricity ({electricityEnergy} kWh), and {heatingEmissions}{unit} from heating ({heatingEnergy} kWh).",
+        "consumptionOrigin": "Of all consumptions, {manualCount} were entered or edited by users themselves, {recurringCount} were created automatically from recurring consumptions and {pvInvestmentCount} from solar investments.",
+        "activity": "In the 28 days before this snapshot, {activeLast28Days, plural, one {# account} other {# accounts}} entered or edited consumptions themselves ({activePrevious28Days} in the 28 days before that), and {withActiveRecurringRule, plural, one {# account has} other {# accounts have}} an active recurring entry rule."
       },
       "title": "Report",
       "allCountries": "all countries"
@@ -201,6 +203,22 @@
     },
     "hints": {
       "negativeValues": "Negative values are credits from solar power (own solar panels or a solar investment)."
+    },
+    "activity": {
+      "title": "Activity",
+      "activeLast28Days": "active accounts in the last 28 days",
+      "previous28Days": "Previous 28 days: {count}. Difference: {change}",
+      "withActiveRecurringRule": "Accounts with an active recurring entry rule",
+      "hint": "Active means the account entered or edited at least one consumption itself in the 28 days before the snapshot. Automatic recurring entries do not count.",
+      "notAvailable": "Activity data is available for snapshots from {date}."
+    },
+    "origin": {
+      "title": "By origin",
+      "manual": "Self-entered or edited",
+      "recurring": "Automatic recurring",
+      "pvInvestment": "Solar investment",
+      "perAccount": "Consumptions per account: {total} (of which self-entered or edited: {manual})",
+      "hint": "The app creates automatic recurring entries every day from the recurring consumptions that users have set up. If a user edits one, it counts as self-entered or edited."
     }
   },
   "error": {
