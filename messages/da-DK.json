@@ -207,7 +207,7 @@
     "activity": {
       "title": "Aktivitet",
       "activeLast28Days": "aktive konti inden for de sidste 28 dage",
-      "previous28Days": "De foregående 28 dage: {count, number}. Forskel: {change}",
+      "previous28Days": "De foregående 28 dage: {count, number} ({change})",
       "withActiveRecurringRule": "Konti med en aktiv regel for tilbagevendende forbrug",
       "hint": "Aktiv betyder, at kontoen har mindst én selv indtastet eller redigeret post registreret i de 28 dage før dette billede. Automatisk gentagne poster tæller ikke med.",
       "notAvailable": "Aktivitetsdata findes for billeder fra {date}.",

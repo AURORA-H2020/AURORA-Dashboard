@@ -19,10 +19,14 @@ const cardClassName = "h-auto flex-1";
  * accounts with an active recurring consumption rule. Small numbers are
  * shown as they are.
  *
+ * The active accounts are compared with the previous 28 days (absolute
+ * difference), the accounts with a rule with the comparison snapshot.
+ *
  * Snapshots before 7 December 2026 lack these counts; the card then says
  * from when they are available. For newer snapshots it says the data is
  * incomplete for the selection. The change since the comparison snapshot is
- * only shown if that snapshot has the counts too.
+ * only shown if that snapshot has the counts too. Small numbers make
+ * percentages misleading, so only absolute differences are shown.
  *
  * @param props.isBeforeDataSince - Whether the selected snapshot is older
  *   than the first export with these counts.
@@ -86,8 +90,10 @@ const ActivityCard = ({
           </span>
         </>
       }
-      previous={previous?.activeLast28Days}
-      reference={reference}
+      // The previous window is the comparison for this number, so no
+      // change since the comparison snapshot here
+      previous={undefined}
+      reference={undefined}
     >
       <div className="border-t pt-3 text-sm">
         <div className="flex items-center gap-3">
@@ -101,6 +107,7 @@ const ActivityCard = ({
         </div>
         <ChangeSince
           className="mt-1 pl-7"
+          showPercent={false}
           current={current.withActiveRecurringRule}
           previous={previous?.withActiveRecurringRule}
           reference={reference}

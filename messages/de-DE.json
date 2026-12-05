@@ -207,7 +207,7 @@
     "activity": {
       "title": "Aktivität",
       "activeLast28Days": "aktive Konten in den letzten 28 Tagen",
-      "previous28Days": "Vorherige 28 Tage: {count, number}. Differenz: {change}",
+      "previous28Days": "Vorherige 28 Tage: {count, number} ({change})",
       "withActiveRecurringRule": "Konten mit aktiver Regel für wiederkehrende Einträge",
       "hint": "Aktiv heißt: Für das Konto ist in den 28 Tagen vor diesem Snapshot mindestens ein selbst eingetragener oder bearbeiteter Eintrag erfasst. Automatisch wiederholte Einträge zählen nicht.",
       "notAvailable": "Aktivitätsdaten gibt es für Snapshots ab dem {date}.",
